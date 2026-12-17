@@ -36,7 +36,7 @@
     "check:env":            "pwsh scripts/Check-Env.ps1",
     "check:domains":        "node scripts/check-subdomains.mjs",
     "check:wiki":           "node scripts/check-wiki-freshness.mjs",
-    "check:spa-assets":     "node scripts/check-spa-assets.mjs --dist apps/legends-board/dist --dist apps/arena-client/dist --dist apps/registry-viewer/dist --dist apps/dashboard/dist",
+    "check:spa-assets":     "node scripts/check-spa-assets.mjs --dist apps/legends-board/dist --dist apps/arena-client/dist --dist apps/registry-viewer/dist",
     "check:spa-assets:live": "node scripts/check-spa-assets.mjs --url https://legends.legendary-arena.com --url https://play.legendary-arena.com --url https://cards.legendary-arena.com",
     "check:incident":       "node --env-file=.env scripts/check-connections.mjs && node scripts/check-subdomains.mjs --live-only",
 
@@ -44,9 +44,6 @@
     "validate:ps":          "pwsh scripts/Validate-R2.ps1",
     "validate:r2":          "pwsh scripts/Validate-R2.ps1 -R2Mode",
     "validate:r2:fast":     "pwsh scripts/Validate-R2.ps1 -R2Mode -SkipImages",
-
-    "dash:dev":             "pnpm --filter @legendary-arena/dashboard dev",
-    "dash:build":           "pnpm --filter @legendary-arena/dashboard build",
 
     "arch:inventory":       "node scripts/architecture-inventory.mjs",
     "arch:inventory:save":  "node scripts/architecture-inventory.mjs --out docs/ai/audits/architecture-inventory-latest.md",

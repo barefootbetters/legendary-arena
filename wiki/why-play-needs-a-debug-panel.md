@@ -32,7 +32,7 @@ source:
   - ../apps/arena-client/src/components/ViewLoadoutButton.vue
   - ../apps/arena-client/src/App.vue
   - ../apps/arena-client/src/fixtures/uiState/mid-turn.json
-  - ../apps/dashboard/src/layouts/AppLayout.vue
+  - https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/core/layouts/AppLayout.vue
   - ../docs/ai/coverage/live-verify.json
   - ../apps/server/src/replay/matchReplay.logic.ts
   - ../apps/server/src/autoplay/playbackController.mjs

@@ -23,7 +23,7 @@ source:
   - ../.claude/rules/code-style.md
   - ../docs/ai/REFERENCE/complete-game-tests.md
   - ../docs/ai/execution-checklists/EC-598-engine-test-typecheck-gate.checklist.md
-  - ../apps/dashboard/docs/jarvis-command-center.md
+  - https://github.com/barefootbetters/bb-studio-dashboard/blob/main/docs/jarvis-command-center.md
   - ../docs/ai/DECISIONS.md
 last-reviewed: 2026-10-29
 ---

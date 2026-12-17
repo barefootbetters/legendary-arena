@@ -2,10 +2,11 @@
  * Tests for the local WORK_INDEX row-pattern check (WP-455 / EC-490).
  *
  * The pure helpers are data-injected — every case passes strings in, so the
- * test needs no file I/O and never imports/runs the generator or the check's
- * `main()` (which is guarded behind `isRunDirectly()`). Covers: extraction finds
- * the literal; extraction throws on a renamed constant; a conforming body yields
- * no offenders; the exact WP-453 `Drafted …; not yet executed` regression is
+ * test needs no file I/O and never runs the check's `main()` (which is guarded
+ * behind `isRunDirectly()`). Covers: the script's own canonical pattern (copied
+ * from the dashboard generator when the dashboard left this repo, bb-studio-dashboard
+ * WP-011) parses a canonical row with its groups; a conforming body yields no
+ * offenders; the exact WP-453 `Drafted …; not yet executed` regression is
  * flagged; and a prose line that merely mentions a WP is not flagged.
  */
 
@@ -13,23 +14,19 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  extractCanonicalPattern,
+  WORK_INDEX_ROW_PATTERN,
   findUnparsedWpRows,
 } from './check-workindex-rows.mjs';
 
-// A faithful copy of the generator's single-line declaration, used to prove the
-// extractor pulls the exact regex body. (The production check reads this from
-// the real generator source at runtime.)
-const GENERATOR_SOURCE_SAMPLE = [
-  '// preamble',
-  'const WORK_INDEX_ROW_PATTERN = /^- \\[(x| )\\] WP-(\\d{3}) — (.+?)\\s+\\*\\*(Draft|Done|Ready|Blocked)(?:\\*\\* | )(\\d{4}-\\d{2}-\\d{2})?/;',
-  'const OTHER = 1;',
-].join('\n');
+// The generator's declaration as it read when the dashboard left this repo:
+// the script's copy must be the same regex, character for character.
+const GENERATOR_PATTERN_SOURCE =
+  '^- \\[(x| )\\] WP-(\\d{3}) — (.+?)\\s+\\*\\*(Draft|Done|Ready|Blocked)(?:\\*\\* | )(\\d{4}-\\d{2}-\\d{2})?';
 
-test('extractCanonicalPattern rebuilds the canonical regex from the generator source', () => {
-  const pattern = extractCanonicalPattern(GENERATOR_SOURCE_SAMPLE);
+test('WORK_INDEX_ROW_PATTERN is the generator pattern, verbatim, and keeps its groups', () => {
+  assert.equal(WORK_INDEX_ROW_PATTERN.source, GENERATOR_PATTERN_SOURCE);
   // A canonical inside-bold-date row parses, and the capture groups are intact.
-  const match = pattern.exec(
+  const match = WORK_INDEX_ROW_PATTERN.exec(
     '- [x] WP-328 — Turn.Step.Action Log Numbering (Game Engine) — **Done 2026-07-08** (EC-358 impl).',
   );
   assert.notEqual(match, null);
@@ -38,19 +35,8 @@ test('extractCanonicalPattern rebuilds the canonical regex from the generator so
   assert.equal(match?.[5], '2026-07-08', 'group 5 = date');
 });
 
-test('extractCanonicalPattern throws a full-sentence error when the declaration is renamed', () => {
-  const renamed = GENERATOR_SOURCE_SAMPLE.replace(
-    'WORK_INDEX_ROW_PATTERN',
-    'WORK_INDEX_ROW_REGEX',
-  );
-  assert.throws(
-    () => extractCanonicalPattern(renamed),
-    /Could not find the WORK_INDEX_ROW_PATTERN declaration/,
-  );
-});
-
 test('findUnparsedWpRows returns no offenders for a fully conforming body', () => {
-  const pattern = extractCanonicalPattern(GENERATOR_SOURCE_SAMPLE);
+  const pattern = WORK_INDEX_ROW_PATTERN;
   const content = [
     '# WORK_INDEX',
     '- [x] WP-215 — Hero Rescue (Engine). **Done** 2026-06-05 (EC-241 impl).',
@@ -61,7 +47,7 @@ test('findUnparsedWpRows returns no offenders for a fully conforming body', () =
 });
 
 test('findUnparsedWpRows flags the WP-453 Drafted-row regression', () => {
-  const pattern = extractCanonicalPattern(GENERATOR_SOURCE_SAMPLE);
+  const pattern = WORK_INDEX_ROW_PATTERN;
   const badRow =
     '- [ ] WP-453 — Gauntlet Loadout Qualification Guard — **Drafted 2026-07-29; not yet executed** (EC-488).';
   const content = ['# WORK_INDEX', badRow].join('\r\n');
@@ -74,7 +60,7 @@ test('findUnparsedWpRows flags the WP-453 Drafted-row regression', () => {
 });
 
 test('findUnparsedWpRows does not flag prose that merely mentions a WP', () => {
-  const pattern = extractCanonicalPattern(GENERATOR_SOURCE_SAMPLE);
+  const pattern = WORK_INDEX_ROW_PATTERN;
   const content = [
     'This paragraph discusses WP-100 and the **Done** milestone in prose.',
     '### WP-328 / EC-358 Executed — a STATUS.md heading, not a WORK_INDEX row.',

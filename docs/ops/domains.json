@@ -89,12 +89,12 @@
       "name": "Internal admin dashboard",
       "url": "https://dashboard.legendary-arena.com",
       "host": "Cloudflare Workers + Cloudflare Access",
-      "source": "apps/dashboard",
+      "source": "barefootbetters/bb-studio-dashboard (instance legendary-arena)",
       "expectedStatus": [302, 401, 403],
       "expectedLocation": "https://legendary-arena.cloudflareaccess.com/",
       "state": "live",
       "anchor": "dashboard",
-      "notes": "Live since 2026-06-02. Served by the assets-only Cloudflare Worker legendary-arena-dashboard since the D-24690 cutover (workers_dev and preview_urls off); before that, the CF Pages project legendary-arena-dashboard. Cloudflare Access (Self-hosted, Email OTP, single-operator allow = jeff@barefootbetters.com) redirects unauthenticated probes to login (302) or rejects them (401/403). A 200 here means the gate is misconfigured and the dashboard is publicly readable. expectedLocation is a prefix; the Access login URL appends a long JWT in the query string that varies per request. Launched in mock mode (D-19702); now a live-mode build (VITE_USE_MOCKS=false, VITE_API_BASE_URL=https://api.legendary-arena.com, Hanko sign-in; read from the deployed bundle 2026-10-10), so a missing gate exposes the live operator dashboard with only the server's admin-session check in front of live data."
+      "notes": "Live since 2026-06-02. Built and deployed from barefootbetters/bb-studio-dashboard (its WP-011) since the dashboard left this repo; served by the assets-only Cloudflare Worker legendary-arena-dashboard since the D-24690 cutover (workers_dev and preview_urls off); before that, the CF Pages project legendary-arena-dashboard. Cloudflare Access (Self-hosted, Email OTP, single-operator allow = jeff@barefootbetters.com) redirects unauthenticated probes to login (302) or rejects them (401/403). A 200 here means the gate is misconfigured and the dashboard is publicly readable. expectedLocation is a prefix; the Access login URL appends a long JWT in the query string that varies per request. Launched in mock mode (D-19702); now a live-mode build (VITE_USE_MOCKS=false, VITE_API_BASE_URL=https://api.legendary-arena.com, Hanko sign-in; read from the deployed bundle 2026-10-10), so a missing gate exposes the live operator dashboard with only the server's admin-session check in front of live data."
     },
     {
       "name": "API (game server, friendly hostname)",

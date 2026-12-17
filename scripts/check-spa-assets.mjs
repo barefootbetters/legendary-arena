@@ -6,9 +6,9 @@
  * `apps/arena-client` and `apps/registry-viewer` get Cloudflare Pages'
  * built-in fallback, which applies whenever the build has no top-level
  * `404.html` (an explicit `/*  /index.html  200` rule is rejected by Pages'
- * infinite-loop detection, so none of them declares one). `apps/dashboard` is a Cloudflare Worker (D-24690) and sets the
- * fallback explicitly with `not_found_handling: "single-page-application"`
- * in its `wrangler.jsonc`.
+ * infinite-loop detection, so none of them declares one). The dashboard (now built in barefootbetters/bb-studio-dashboard) is a
+ * Cloudflare Worker (D-24690) that sets the fallback explicitly with
+ * `not_found_handling: "single-page-application"` in its `wrangler.jsonc`.
  *
  * The fallback is required for client-side routing, but it has a nasty
  * side effect: when a hashed bundle referenced by `index.html` is MISSING

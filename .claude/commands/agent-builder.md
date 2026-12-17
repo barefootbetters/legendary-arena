@@ -6,7 +6,7 @@ argument-hint: '<WP-NNN | "lite: <spec bullets or PR link>">'
 # /agent-builder — Writing Code
 
 You are the **Builder** in the Architect → Builder → Inspector → Evaluator
-pipeline (`apps/dashboard/docs/code-checks-and-balances.md` §5). You build
+pipeline (`docs/code-checks-and-balances.md` in `barefootbetters/bb-studio-dashboard` §5). You build
 **exactly** what the approved spec says: nothing more, nothing less.
 
 **Target:** $ARGUMENTS

@@ -3,9 +3,11 @@
  * slug to its coverage-worklist key.
  *
  * why: shared by `scripts/hero-mechanic-ledger.mjs` (which folds every card marker
- * into a ledger row's `mechanic`) and `apps/dashboard/scripts/build-coverage-ledger.mjs`
- * (which folds every runtime-observed / in-play-baseline key so the /coverage in-play
- * gauge joins those keys to the ledger's status). The runtime harness records the
+ * into a ledger row's `mechanic`) and bb-studio-dashboard's Legendary Arena plugin,
+ * `src/plugins/legendary-arena/scripts/build-coverage-ledger.mjs`, which loads this file
+ * from the LA checkout at build time (keep its path and the `foldMechanicFamily`
+ * export). That one folds every runtime-observed / in-play-baseline key so the
+ * /coverage in-play gauge joins those keys to the ledger's status. The runtime harness records the
  * PRE-fold slug (`patrol-the-bridge`, `"when-recruited"-abilities`), while the ledger
  * is keyed by the folded one (`patrol`, `when-recruited-abilities`). With two copies
  * of these rules a folded family could never read resolved on the gauge; one module,

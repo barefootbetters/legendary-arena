@@ -29,10 +29,10 @@ source:
   - ../packages/game-engine/src/diagnostics/effectTrace.record.ts
   - ../packages/game-engine/src/diagnostics/hollowEffect.types.ts
   - ../packages/game-engine/src/rules/villainAbility.types.ts
-  - ../apps/dashboard/src/pages/debug/EffectsPage.vue
-  - ../apps/dashboard/src/composables/useEffectIndex.ts
+  - https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/plugins/legendary-arena/pages/debug/EffectsPage.vue
+  - https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/plugins/legendary-arena/composables/useEffectIndex.ts
   - ../apps/arena-client/src/diagnostics/effectProvenance.ts
-  - ../apps/dashboard/src/pages/coverage/CoveragePage.vue
+  - https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/plugins/legendary-arena/pages/coverage/CoveragePage.vue
   - ../docs/ai/DESIGN-EFFECT-AUTHORING-SCALE.md
   - ../docs/ai/DESIGN-HOLLOW-EFFECT-DETECTION.md
   - ../docs/ai/DESIGN-EFFECT-MODEL-DECISION.md
@@ -115,14 +115,14 @@ hidden behind a no-op executor. See [Card Effect System](card-effect-system.md#v
 | Surface | Answers | Where it lives |
 |---|---|---|
 | **Effect-implementation index** (`pnpm effect-index`) | For every card × mechanic across hero / villain / mastermind / scheme scopes: status · handler · WP · governing decision. The four-scope data backbone the viewer reads | [`build-effect-implementation-index.mjs`](../scripts/build-effect-implementation-index.mjs) (WP-484 / D-24289; mastermind-tactic feed WP-507 / D-24313; Master Strike feed WP-867 / D-24810; Scheme feed WP-879 / D-24828) → `data/metadata/effect-implementation-index.json` |
-| **`/debug/effects` viewer** | The index rendered as a searchable, scope/status/set-filterable table, with a per-status summary; a blank handler/WP/decision (—) is the honest "no handler ran" signal, never fabricated | [`EffectsPage.vue`](../apps/dashboard/src/pages/debug/EffectsPage.vue) (WP-487) + [`useEffectIndex.ts`](../apps/dashboard/src/composables/useEffectIndex.ts); set filter WP-536, design-name search WP-491 |
+| **`/debug/effects` viewer** | The index rendered as a searchable, scope/status/set-filterable table, with a per-status summary; a blank handler/WP/decision (—) is the honest "no handler ran" signal, never fabricated | [`EffectsPage.vue`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/plugins/legendary-arena/pages/debug/EffectsPage.vue) (WP-487) + [`useEffectIndex.ts`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/plugins/legendary-arena/composables/useEffectIndex.ts); set filter WP-536, design-name search WP-491 |
 | **Runtime effect tracing** | Per-dispatch trace (`cardId`, `scope`, `timing`, `effect`, `handler`, `status`, `fireSite`, `params`, `turn`) written to `G.diagnostics.traces` — the "handler reached but which fire site, and did it no-op?" record | [`effectTrace.record.ts`](../packages/game-engine/src/diagnostics/effectTrace.record.ts) (WP-488 / D-24294) |
 | **Mechanic ledgers** (`pnpm ledger:heroes` / `ledger:villains`) | Per card × mechanic status: `executable` · `deferred` · `condition` · `unsupported` (code gap) · `unmarked` (data gap) · `subsystem` (implemented ELSEWHERE — done, not a TODO) | [`hero-mechanic-ledger.mjs`](../scripts/hero-mechanic-ledger.mjs), [`villain-mechanic-ledger.mjs`](../scripts/villain-mechanic-ledger.mjs) → `docs/ai/coverage/*.json` |
 | **Generated mechanic index** (`card-mechanics.json`) | A published, viewer-safe, per-card **hero**-mechanic index — derived from the hero ledger, validated against a registry schema, CI-gated for freshness | [`build-card-mechanics-metadata.mjs`](../scripts/build-card-mechanics-metadata.mjs) (WP-269 / D-24046) → `data/metadata/card-mechanics.json` |
 | **Hollow-effect detector** | "declared but reached no handler" at runtime (reachability, not a state diff) | [`hollowEffect.record.ts`](../packages/game-engine/src/diagnostics/hollowEffect.record.ts) → `docs/ai/coverage/runtime-observed-hollows.json` |
 | **`unresolvedMarkers`** | A mis-authored `[effect:X]` marker, detectable at the fire site | [`villainAbility.types.ts`](../packages/game-engine/src/rules/villainAbility.types.ts) (WP-257 / D-24034) |
 | **Play Diagnostics provenance** | What one live seat saw: `awaitingPlayerInput` + `recentlyPlayedCards.outcome` | [`effectProvenance.ts`](../apps/arena-client/src/diagnostics/effectProvenance.ts) |
-| **`/coverage` dashboard** | The effect index rendered as an all-card-types set headline (D-24829) + by-card index, plus the hero ledger's by-mechanic worklist | [`CoveragePage.vue`](../apps/dashboard/src/pages/coverage/CoveragePage.vue) (see [Dashboard](dashboard.md)) |
+| **`/coverage` dashboard** | The effect index rendered as an all-card-types set headline (D-24829) + by-card index, plus the hero ledger's by-mechanic worklist | [`CoveragePage.vue`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/plugins/legendary-arena/pages/coverage/CoveragePage.vue) (see [Dashboard](dashboard.md)) |
 
 The load-bearing property shared by all of them: every one is **derived from
 the real engine parser or a runtime hook** over `data/cards/*.json` — none is a
@@ -324,8 +324,8 @@ missing provenance row shows `unmarked` rather than a guessed attribution.
   — the curated Scheme overlay (WP-879 / D-24828): status/handler/wp/decision per
   Scheme line kind, seeded for the 12 live-verified Core and Captain America 75th
   Schemes; every other Scheme line is `unmarked` (no curated evidence yet).
-- [`apps/dashboard/src/pages/debug/EffectsPage.vue`](../apps/dashboard/src/pages/debug/EffectsPage.vue),
-  [`apps/dashboard/src/composables/useEffectIndex.ts`](../apps/dashboard/src/composables/useEffectIndex.ts)
+- [`src/pages/debug/EffectsPage.vue`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/plugins/legendary-arena/pages/debug/EffectsPage.vue) in bb-studio-dashboard,
+  [`src/composables/useEffectIndex.ts`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/plugins/legendary-arena/composables/useEffectIndex.ts) in bb-studio-dashboard
   — the `/debug/effects` viewer (WP-487) and the composable that validates and
   renders the bundled index (set filter WP-536, design-name search WP-491).
 - [`packages/game-engine/src/diagnostics/effectTrace.record.ts`](../packages/game-engine/src/diagnostics/effectTrace.record.ts),
@@ -343,7 +343,7 @@ missing provenance row shows `unmarked` rather than a guessed attribution.
   — `unresolvedMarkers` and the descriptor vocabulary a trace names.
 - [`apps/arena-client/src/diagnostics/effectProvenance.ts`](../apps/arena-client/src/diagnostics/effectProvenance.ts)
   — the shipped client-side per-seat outcome provenance.
-- [`apps/dashboard/src/pages/coverage/CoveragePage.vue`](../apps/dashboard/src/pages/coverage/CoveragePage.vue)
+- [`src/pages/coverage/CoveragePage.vue`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/plugins/legendary-arena/pages/coverage/CoveragePage.vue) in bb-studio-dashboard
   — the sibling `/coverage` render.
 
 ## Data Files
@@ -383,7 +383,7 @@ missing provenance row shows `unmarked` rather than a guessed attribution.
 - WP-548 / D-24357 (villains), WP-559 / D-24368 (heroes) — the `subsystem`
   status; WP-269 / D-24046 — the `card-mechanics.json` hero index it mirrors.
 - [`scripts/build-effect-implementation-index.mjs`](../scripts/build-effect-implementation-index.mjs),
-  [`apps/dashboard/src/pages/debug/EffectsPage.vue`](../apps/dashboard/src/pages/debug/EffectsPage.vue),
+  [`src/pages/debug/EffectsPage.vue`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/plugins/legendary-arena/pages/debug/EffectsPage.vue) in bb-studio-dashboard,
   [`packages/game-engine/src/diagnostics/effectTrace.record.ts`](../packages/game-engine/src/diagnostics/effectTrace.record.ts)
   — the index producer, the viewer, and the trace writer.
 - [`docs/ai/DESIGN-EFFECT-AUTHORING-SCALE.md`](../docs/ai/DESIGN-EFFECT-AUTHORING-SCALE.md),

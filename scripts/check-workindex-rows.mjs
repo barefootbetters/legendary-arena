@@ -1,23 +1,19 @@
 /**
  * Legendary Arena — Local WORK_INDEX Row-Pattern Check (WP-455 / EC-490 / D-24275)
  *
- * A LOCAL, authoring-time mirror of the CI-only WORK_INDEX row-format drift
- * guard. The canonical `WORK_INDEX_ROW_PATTERN` is enforced in CI by the
- * dashboard test `apps/dashboard/src/composables/workIndexRowPattern.test.ts`
- * (inside the "Dashboard Gates" job). That is the only place a drifted row is
- * caught today — so a non-canonical row (e.g. a draft written
- * `**Drafted <date>; not yet executed**` instead of the canonical
- * `**Draft <date>**`) is only discovered after a full CI cycle, and reads
- * confusingly as a coverage failure. This script lets an author catch it in one
- * command before pushing:
+ * An authoring-time check that every WORK_INDEX WP row parses under the
+ * canonical `WORK_INDEX_ROW_PATTERN`, so a non-canonical row (e.g. a draft
+ * written `**Drafted <date>; not yet executed**` instead of the canonical
+ * `**Draft <date>**`) is caught in one command before pushing:
  *
  *   node scripts/check-workindex-rows.mjs      (or: pnpm workindex:rows:check)
  *
- * Single source of truth: the canonical pattern is NOT re-typed here. It is
- * extracted at runtime from the same generator the dashboard test reads
- * (`apps/dashboard/scripts/build-governance-snapshot.mjs`), so this check can
- * never drift from the CI guard. This is a mirror, not a replacement — CI
- * remains the enforcing gate.
+ * why (bb-studio-dashboard WP-011): the pattern used to be extracted at runtime
+ * from apps/dashboard/scripts/build-governance-snapshot.mjs, so this check could
+ * never drift from the dashboard's CI guard. The dashboard left this repo for
+ * barefootbetters/bb-studio-dashboard, so this script now holds its own copy,
+ * unchanged. It's LA's governance check; it only lived in the dashboard by
+ * accident.
  *
  * Exit 0 + a full-sentence success line when every WP row conforms; non-zero +
  * the offending rows listed when one has drifted.
@@ -33,19 +29,23 @@ import process from 'node:process';
 // directory — mirrors scripts/roadmap-counts.mjs.
 const SCRIPT_DIRECTORY = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(SCRIPT_DIRECTORY, '..');
-const GENERATOR_PATH = resolve(
-  REPO_ROOT,
-  'apps/dashboard/scripts/build-governance-snapshot.mjs',
-);
 const WORK_INDEX_PATH = resolve(REPO_ROOT, 'docs/ai/work-packets/WORK_INDEX.md');
 
 // why: a deliberately loose "is this a WORK_INDEX WP status row" detector —
 // checkbox + `WP-NNN` prefix + a bold status token anywhere after it, without
 // caring how the connector or date are formatted. It is a candidate FILTER, not
 // the canonical contract, so keeping a local copy here (mirroring the dashboard
-// test's own `LOOSE_WP_ROW_PATTERN`) introduces no second copy of the
-// single-sourced canonical regex. Every line this matches MUST also parse under
-// the canonical pattern — that equality is the drift being guarded.
+// test's own `LOOSE_WP_ROW_PATTERN`) introduces no second canonical regex.
+// Every line this matches MUST also parse under the canonical pattern — that
+// equality is the drift being guarded.
+/**
+ * The canonical WORK_INDEX WP row: checkbox, `WP-NNN`, title, then the bold
+ * status with its date inside or after the bold. Groups: 1 checkbox, 2 WP
+ * number, 3 title, 4 status, 5 date. Copied verbatim from the dashboard's
+ * build-governance-snapshot.mjs at its removal.
+ */
+export const WORK_INDEX_ROW_PATTERN = /^- \[(x| )\] WP-(\d{3}) — (.+?)\s+\*\*(Draft|Done|Ready|Blocked)(?:\*\* | )(\d{4}-\d{2}-\d{2})?/;
+
 const LOOSE_WP_ROW_PATTERN =
   /^- \[(?:x| )\] WP-\d{3} — .*\*\*(?:Draft|Done|Ready|Blocked)/;
 
@@ -70,7 +70,7 @@ function readTextFile(filePath, description) {
 
 /**
  * Strip a leading UTF-8 byte-order mark (U+FEFF) if present, mirroring the
- * generator's own BOM handling. A char-code check (rather than a literal BOM in
+ * dashboard generator's old BOM handling. A char-code check (rather than a literal BOM in
  * a regex) keeps this source free of irregular whitespace.
  *
  * @param {string} text the raw file text.
@@ -84,38 +84,11 @@ function stripLeadingBom(text) {
 }
 
 /**
- * Extract the canonical `WORK_INDEX_ROW_PATTERN` from the generator source and
- * rebuild it as a live RegExp — the SAME text-extraction the dashboard test
- * uses.
- *
- * why: the generator (`build-governance-snapshot.mjs`) runs its `main()` at
- * import time, so importing it here would execute the whole snapshot build as a
- * side effect. Reading the source as text and pulling out the single-line regex
- * literal keeps one canonical pattern without that side effect. A rename or
- * reformat of the declaration fails loudly here rather than silently returning a
- * non-matching regex.
- *
- * @param {string} generatorSource the generator file's text.
- * @returns {RegExp} the canonical pattern as a live RegExp.
- */
-export function extractCanonicalPattern(generatorSource) {
-  const declarationMatch = generatorSource.match(
-    /^const WORK_INDEX_ROW_PATTERN = \/(.*)\/;\s*$/m,
-  );
-  if (declarationMatch === null || declarationMatch[1] === undefined) {
-    throw new Error(
-      `Could not find the WORK_INDEX_ROW_PATTERN declaration in ${GENERATOR_PATH}; if the constant was renamed or reformatted (e.g. split across lines), update scripts/check-workindex-rows.mjs to match.`,
-    );
-  }
-  return new RegExp(declarationMatch[1]);
-}
-
-/**
  * Find every WORK_INDEX WP row that the loose detector recognizes but the
  * canonical pattern does NOT parse — i.e. rows whose format has drifted.
  *
  * @param {string} content the WORK_INDEX.md text.
- * @param {RegExp} canonicalPattern the extracted canonical pattern.
+ * @param {RegExp} canonicalPattern the canonical pattern.
  * @returns {string[]} the offending rows, each truncated to 100 chars.
  */
 export function findUnparsedWpRows(content, canonicalPattern) {
@@ -135,20 +108,15 @@ export function findUnparsedWpRows(content, canonicalPattern) {
 }
 
 /**
- * Run the check: extract the canonical pattern, validate every WORK_INDEX WP
- * row against it, print the result, and return a process exit code (0 = all
+ * Run the check: validate every WORK_INDEX WP row against the canonical
+ * pattern, print the result, and return a process exit code (0 = all
  * rows conform, 1 = at least one drifted).
  *
  * @returns {number} the exit code.
  */
 function runCheck() {
-  const generatorSource = readTextFile(
-    GENERATOR_PATH,
-    'the canonical-pattern generator',
-  );
-  const canonicalPattern = extractCanonicalPattern(generatorSource);
   const workIndexContent = readTextFile(WORK_INDEX_PATH, 'WORK_INDEX.md');
-  const unparsedRows = findUnparsedWpRows(workIndexContent, canonicalPattern);
+  const unparsedRows = findUnparsedWpRows(workIndexContent, WORK_INDEX_ROW_PATTERN);
 
   if (unparsedRows.length === 0) {
     process.stdout.write(
@@ -182,8 +150,7 @@ function isRunDirectly() {
 
 // why: guard the CLI so importing this module (from the unit test) neither runs
 // the check nor reads any file — the test exercises the pure helpers with
-// injected strings. This is exactly why the dashboard test avoids importing the
-// generator: its unguarded top-level main() runs at import.
+// injected strings.
 if (isRunDirectly()) {
   try {
     process.exitCode = runCheck();

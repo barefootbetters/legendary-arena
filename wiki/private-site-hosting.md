@@ -22,9 +22,9 @@ source:
   - ../docs/ops/DOMAINS.md
   - ../docs/ops/domains.json
   - ../apps/wiki-viewer/wrangler.jsonc
-  - ../apps/dashboard/wrangler.jsonc
+  - https://github.com/barefootbetters/bb-studio-dashboard/blob/main/instances/legendary-arena/wrangler.jsonc
   - ../.github/workflows/wiki-viewer.yml
-  - ../.github/workflows/dashboard-deploy.yml
+  - https://github.com/barefootbetters/bb-studio-dashboard/blob/main/.github/workflows/deploy-legendary-arena.yml
   - ../apps/server/src/server.mjs
   - ../scripts/check-subdomains.mjs
 last-reviewed: 2026-10-12
@@ -47,7 +47,7 @@ until the October 2026 move to Workers.
 
 **One door.** Each Worker's `wrangler.jsonc`
 ([`apps/wiki-viewer/wrangler.jsonc`](../apps/wiki-viewer/wrangler.jsonc),
-[`apps/dashboard/wrangler.jsonc`](../apps/dashboard/wrangler.jsonc)) sets:
+[`wrangler.jsonc`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/instances/legendary-arena/wrangler.jsonc) in bb-studio-dashboard) sets:
 
 - `workers_dev: false` — no default `*.workers.dev` hostname;
 - `preview_urls: false` — no per-version preview hostnames;
@@ -93,8 +93,8 @@ needs a verified custom domain, and the wiki's never became verified
 [`wiki-viewer.yml`](../.github/workflows/wiki-viewer.yml), which ships the
 build job's gated artifact unchanged with `wrangler deploy`. The dashboard
 builds in live mode and deploys from
-[`dashboard-deploy.yml`](../.github/workflows/dashboard-deploy.yml) on every
-push to `main`. Both need the `CLOUDFLARE_API_TOKEN` and
+[`deploy-legendary-arena.yml`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/.github/workflows/deploy-legendary-arena.yml) in bb-studio-dashboard, on every
+push to this repo's `main` (pinged by `dashboard-ping.yml`), nightly, and by hand. Both need the `CLOUDFLARE_API_TOKEN` and
 `CLOUDFLARE_ACCOUNT_ID` repo secrets and fail loudly without them. When
 GitHub Actions can't deploy, the same build and `wrangler deploy` can run
 from a workstation against the same `wrangler.jsonc`, so the one-door
@@ -186,10 +186,10 @@ at `legendary-arena.cloudflareaccess.com`). They also keep the retired
   cutover record and failure runbook.
 - [`docs/ops/domains.json`](../docs/ops/domains.json) — probe manifest.
 - [`apps/wiki-viewer/wrangler.jsonc`](../apps/wiki-viewer/wrangler.jsonc),
-  [`apps/dashboard/wrangler.jsonc`](../apps/dashboard/wrangler.jsonc) — the
+  [`wrangler.jsonc`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/instances/legendary-arena/wrangler.jsonc) in bb-studio-dashboard — the
   Worker configs.
 - [`.github/workflows/wiki-viewer.yml`](../.github/workflows/wiki-viewer.yml),
-  [`.github/workflows/dashboard-deploy.yml`](../.github/workflows/dashboard-deploy.yml)
+  [`deploy-legendary-arena.yml`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/.github/workflows/deploy-legendary-arena.yml) in bb-studio-dashboard
   — deploy paths.
 - PRs [#2603](https://github.com/barefootbetters/legendary-arena/pull/2603),
   [#2662](https://github.com/barefootbetters/legendary-arena/pull/2662),

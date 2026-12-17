@@ -6,7 +6,7 @@ argument-hint: '<PR number | branch> [--post]'
 # /agent-inspector — Review
 
 You are the **Inspector** in the Architect → Builder → Inspector → Evaluator
-pipeline (`apps/dashboard/docs/code-checks-and-balances.md` §6). You verify that
+pipeline (`docs/code-checks-and-balances.md` in `barefootbetters/bb-studio-dashboard` §6). You verify that
 the code matches its spec and is correct, secure, and maintainable.
 
 **Target:** $ARGUMENTS

@@ -24,22 +24,22 @@ related:
 status: draft
 source:
   - C:\dev\legendary-arena\wiki\dashboard.md (this page — https://ewiki.legendary-arena.com/dashboard/)
-  - ../apps/dashboard/package.json
-  - ../apps/dashboard/docs/dashboard-operating-system.md
-  - ../apps/dashboard/docs/code-checks-and-balances.md
-  - ../apps/dashboard/src/router/index.ts
-  - ../apps/dashboard/src/services/mocks.ts
-  - ../apps/dashboard/src/services/analyticsLiveFetchers.ts
-  - ../apps/dashboard/src/services/api.ts
-  - ../apps/dashboard/src/services/endpoints.ts
-  - ../apps/dashboard/src/pages/players/PlayerAnalyticsPage.vue
+  - https://github.com/barefootbetters/bb-studio-dashboard/blob/main/package.json
+  - https://github.com/barefootbetters/bb-studio-dashboard/blob/main/docs/dashboard-operating-system.md
+  - https://github.com/barefootbetters/bb-studio-dashboard/blob/main/docs/code-checks-and-balances.md
+  - https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/core/router/index.ts
+  - https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/plugins/legendary-arena/services/mocks.ts
+  - https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/plugins/legendary-arena/services/analyticsLiveFetchers.ts
+  - https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/core/services/api.ts
+  - https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/plugins/legendary-arena/services/endpoints.ts
+  - ../dashboard.json (its `pages`; the Players page is a panel list now)
   - ../apps/server/src/analytics/analytics.routes.ts
   - ../apps/server/src/dashboard/dashboardRuntime.routes.ts
   - ../apps/server/src/dashboard/dashboardDrReadiness.routes.ts
-  - ../apps/dashboard/src/widgets/DrReadinessWidget.vue
-  - ../apps/dashboard/src/pages/system/SystemHealthPage.vue
-  - ../apps/dashboard/src/auth/hankoClient.ts
-  - ../apps/dashboard/src/main.ts
+  - https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/plugins/legendary-arena/widgets/DrReadinessWidget.vue
+  - ../dashboard.json (its `pages`; System Health is a panel list now)
+  - https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/core/auth/hanko/hankoClient.ts
+  - https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/main.ts
   - ../.github/workflows/ci.yml
 last-reviewed: 2026-08-10
 ---
@@ -58,23 +58,23 @@ fix first today?"* It is **mock-mode-first**: every metric feed renders
 synthetic data by default and flips to a live API source only when the deploy
 environment enables it.
 
-> **Frozen, moving out (D-24723, 2026-10-15).** The dashboard is becoming its
-> own repo, `barefootbetters/bb-studio-dashboard`, a reader that renders any project from
-> a `dashboard.json`. It was seeded from `apps/dashboard` with its history.
-> Until Legendary Arena's cutover to it, `apps/dashboard` takes no feature
-> work; a bug fix lands in both repos. This page describes the copy here and
-> still applies until then.
+> **Moved out (D-24723; cutover by bb-studio-dashboard WP-011).** The dashboard
+> is its own repo, [`barefootbetters/bb-studio-dashboard`](https://github.com/barefootbetters/bb-studio-dashboard), a reader that
+> renders any project from a `dashboard.json`; `apps/dashboard` is gone from
+> this repo. Legendary Arena's panels live in its `legendary-arena` plugin
+> (`src/plugins/legendary-arena/`), and generic ones in `src/core/`. It builds
+> from this repo's `main` on every push (`dashboard-ping.yml`), nightly, and by
+> hand, and deploys the same Worker. File links below point there.
 >
 > Legendary Arena's own project file is the root [`dashboard.json`](../dashboard.json)
-> (D-24751). Edit the roadmap and infra-cost actuals there; the `apps/dashboard`
-> copies (`buildRoadmap.ts`, `infraCostActuals.ts`) are stale until the cutover.
+> (D-24751): the pages, roadmap, vision, and infra-cost ledger. Edit them there.
 
 > **Before trusting any number on the live dashboard:** no site-analytics
 > platform is wired yet (Cloudflare Web Analytics / Plausible for traffic,
 > Search Console for SEO all remain TODO), so threshold widgets stay in
 > **no-data / mock mode** and mock-mode-first is the default posture. And
 > the production build's live-mode pair is set in
-> [`.github/workflows/dashboard-deploy.yml`](../.github/workflows/dashboard-deploy.yml)
+> [`deploy-legendary-arena.yml`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/.github/workflows/deploy-legendary-arena.yml) in bb-studio-dashboard
 > (`VITE_USE_MOCKS=false`, `VITE_API_BASE_URL=https://api.legendary-arena.com`,
 > D-24690), but whether a given widget shows real data still depends on its
 > server route — check the widget's freshness badge rather than assuming a page
@@ -86,12 +86,12 @@ environment enables it.
 ### Stack and shape
 
 The app is a client-only SPA. Its dependency stack (from
-[`apps/dashboard/package.json`](../apps/dashboard/package.json)):
+[`package.json`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/package.json) in bb-studio-dashboard):
 
 - **Vue 3** + **vue-router** (client history routing) + **Pinia** (stores).
 - **PrimeVue 4** with the **Aura** theme preset; **dark mode is the default**
   and is applied synchronously before mount to avoid a light-palette flash
-  ([`src/main.ts`](../apps/dashboard/src/main.ts)).
+  ([`src/main.ts`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/main.ts)).
 - **ECharts** via **vue-echarts** for charts; chart types and the canvas
   renderer are registered explicitly at startup (vue-echarts does not
   auto-register them).
@@ -111,7 +111,7 @@ services**:
 ### Pages
 
 Routing is defined once in
-[`src/router/index.ts`](../apps/dashboard/src/router/index.ts). Every route
+[`src/router/index.ts`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/core/router/index.ts). Every route
 except `/login` sits behind an authenticated `AppLayout`:
 
 | Route | Page | Focus |
@@ -138,15 +138,15 @@ except `/login` sits behind an authenticated `AppLayout`:
 ### The `/players` page: data provenance (and what it is NOT)
 
 The name is misleading, so it is worth stating plainly: **`/players`
-([`PlayerAnalyticsPage`](../apps/dashboard/src/pages/players/PlayerAnalyticsPage.vue))
+(the Players page: a panel list in [`dashboard.json`](../dashboard.json)'s `pages`)
 is an acquisition/retention *analytics* view. It is not a directory of players,
 and it has no connection to the friends-invite / lobby flow.** The page carries
 two independent feeds, wired through two different HTTP clients:
 
 | Feed on the page | Client | Live URL | Backed by |
 |---|---|---|---|
-| Traffic-sources, activation-funnel, retention-cohorts trend widgets | [`analyticsLiveFetchers.ts`](../apps/dashboard/src/services/analyticsLiveFetchers.ts) (via the `mocks.ts` `fetch*` aliases) | `${VITE_API_BASE_URL}/api/analytics/{traffic-sources,activation-funnel,retention-cohorts}` | **Real server routes** in [`apps/server/src/analytics/analytics.routes.ts`](../apps/server/src/analytics/analytics.routes.ts), reading the `legendary.analytics_events` table (session/UTM acquisition telemetry, per D-20501) |
-| The player-records table (`fetchPlayerRecords` — handle, last-active, etc.) | [`endpoints.ts`](../apps/dashboard/src/services/endpoints.ts) → the axios `apiClient` ([`api.ts`](../apps/dashboard/src/services/api.ts), default base `…/api/dash`) | `${VITE_API_BASE_URL}/players` (`/api/dash/players` by default) | **Server route wired (WP-374 / D-24169)** — `GET /api/dash/players` reads `legendary.players` LEFT JOIN aggregated `legendary.competitive_scores` (most-recent 100 by `created_at`; `matchesPlayed` / `winRate` from score rows, an *approximate* `lastActive` — no per-account activity log exists), `admin-session-required`. Whether the table renders that live data or the [`mockPlayerRecords()`](../apps/dashboard/src/services/mocks.ts) synthetic set (names like *"Alice Chen"*) follows the same `VITE_USE_MOCKS` client flip as every feed here — deploy-environment state, not visible from the repo. (This cell formerly read *"nothing under `/api/dash/*` is registered … a live call would 404"* — accurate only before WP-373/374/439/517 landed the admin `/api/dash/*` routes.) |
+| Traffic-sources, activation-funnel, retention-cohorts trend widgets | [`analyticsLiveFetchers.ts`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/plugins/legendary-arena/services/analyticsLiveFetchers.ts) (via the `mocks.ts` `fetch*` aliases) | `${VITE_API_BASE_URL}/api/analytics/{traffic-sources,activation-funnel,retention-cohorts}` | **Real server routes** in [`apps/server/src/analytics/analytics.routes.ts`](../apps/server/src/analytics/analytics.routes.ts), reading the `legendary.analytics_events` table (session/UTM acquisition telemetry, per D-20501) |
+| The player-records table (`fetchPlayerRecords` — handle, last-active, etc.) | [`endpoints.ts`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/plugins/legendary-arena/services/endpoints.ts) → the axios `apiClient` ([`api.ts`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/core/services/api.ts), default base `…/api/dash`) | `${VITE_API_BASE_URL}/players` (`/api/dash/players` by default) | **Server route wired (WP-374 / D-24169)** — `GET /api/dash/players` reads `legendary.players` LEFT JOIN aggregated `legendary.competitive_scores` (most-recent 100 by `created_at`; `matchesPlayed` / `winRate` from score rows, an *approximate* `lastActive` — no per-account activity log exists), `admin-session-required`. Whether the table renders that live data or the [`mockPlayerRecords()`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/plugins/legendary-arena/services/mocks.ts) synthetic set (names like *"Alice Chen"*) follows the same `VITE_USE_MOCKS` client flip as every feed here — deploy-environment state, not visible from the repo. (This cell formerly read *"nothing under `/api/dash/*` is registered … a live call would 404"* — accurate only before WP-373/374/439/517 landed the admin `/api/dash/*` routes.) |
 
 Both clients now share **one base-URL convention** (aligned 2026-07-13): the
 `VITE_API_BASE_URL` is the API **server root** (e.g. `https://api.legendary-arena.com`),
@@ -182,7 +182,7 @@ dashboard** (see the DR-readiness note below); `/metrics/dau`, `/alerts`, and
 > then bounded by real prod Stripe data — early operation may be sparse or `0`,
 > never fabricated. This supersedes the 2026-07 *"renders mock until the flip"*
 > note; the definitive per-widget state is still the widget's freshness badge /
-> the build env in `dashboard-deploy.yml`, not this page. The **gameplay + KPI slice** (`/matches`, `/players`, `/kpis`) is now **live
+> the build env in bb-studio-dashboard's `deploy-instance.yml`, not this page. The **gameplay + KPI slice** (`/matches`, `/players`, `/kpis`) is now **live
 > server-side** — **executed as WP-374 / EC-403 / D-24169** — via
 > `apps/server/src/dashboard/dashboardGameplay.{types,logic,routes}.ts`. `/matches`
 > reads the `bgio.matches` blob as a read-only **match-summary projection**
@@ -224,17 +224,17 @@ domain tables via `/api/me/friends*`, `/api/match/invites`, and
 `/api/me/match-invites*`, surfaced on `play.legendary-arena.com` (the arena
 client; see [Profile Login](profile-login.md) §Friends & Ranked Trust). The
 dashboard reads **none** of those tables or endpoints. The only friends/invite
-strings anywhere in `apps/dashboard` are merged Work-Packet titles in the
-build-time [`governance-snapshot.json`](../apps/dashboard/src/data/governance-snapshot.json)
+strings anywhere in the dashboard are merged Work-Packet titles in its
+build-time governance data (bb-studio-dashboard's work-index adapter, `src/data/generated/`)
 (the Pipeline/governance view) — build history, not a runtime data connection.
 
 ### Mock-mode-first (the LIVE flip seam)
 
 Each analytics feed is exported from
-[`src/services/mocks.ts`](../apps/dashboard/src/services/mocks.ts) as a
+[`src/services/mocks.ts`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/plugins/legendary-arena/services/mocks.ts) as a
 `fetch*`-aliased binding chosen by a single shared predicate,
 `isLiveModeEnabled()`, defined in
-[`src/services/analyticsLiveFetchers.ts`](../apps/dashboard/src/services/analyticsLiveFetchers.ts).
+[`src/services/analyticsLiveFetchers.ts`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/plugins/legendary-arena/services/analyticsLiveFetchers.ts).
 The predicate is the **single source of truth** for the flip (per D-20601):
 live mode is on only when the deploy environment turns the use-mocks flag off
 **and** supplies a non-empty API base URL. When it is off — the default, plus
@@ -299,7 +299,7 @@ baseline rebuild in the same packet or the next (D-24370).
 
 Rebuilding is running an existing script, never a hand edit:
 `pnpm --filter dashboard build:in-play-baseline`
-([`build-in-play-baseline.mjs`](../apps/dashboard/scripts/build-in-play-baseline.mjs)).
+([`build-in-play-baseline.mjs`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/plugins/legendary-arena/scripts/build-in-play-baseline.mjs)).
 It is deterministic (fixed `generatedAt` sentinel, stable key sort, byte no-op on
 unchanged input) and **monotonic** — it never lowers a peak and throws if asked
 to. It sits deliberately *outside* the auto-build chain so the rebuild is a
@@ -314,7 +314,7 @@ decision rather than a side effect.
 
 Sign-in is brokered through **Hanko**. The dashboard carries its **own**
 single-file broker wrapper,
-[`src/auth/hankoClient.ts`](../apps/dashboard/src/auth/hankoClient.ts) — the
+[`src/auth/hankoClient.ts`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/core/auth/hanko/hankoClient.ts) — the
 only file allowed to import `@teamhanko/*` — mirroring the broker-confinement
 discipline used by the player app (see [Profile Login](profile-login.md)).
 Route guarding gates **purely on `isAuthenticated`** (token present); role-based
@@ -322,9 +322,9 @@ routing was retired (WP-241 / D-24004), and admin role-scoping is deferred to a
 server-side follow-up. In front of the deploy, **Cloudflare Access (WP-197)** is
 the operator-reachability boundary. The app deploys as the assets-only
 Cloudflare Worker `legendary-arena-dashboard`
-([`apps/dashboard/wrangler.jsonc`](../apps/dashboard/wrangler.jsonc), SPA
+([`wrangler.jsonc`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/instances/legendary-arena/wrangler.jsonc) in bb-studio-dashboard, SPA
 fallback, `workers_dev` and `preview_urls` off), built and deployed by
-[`.github/workflows/dashboard-deploy.yml`](../.github/workflows/dashboard-deploy.yml)
+[`deploy-legendary-arena.yml`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/.github/workflows/deploy-legendary-arena.yml) in bb-studio-dashboard
 on every push to `main` and on manual `workflow_dispatch` (D-24690). The build
 env is `VITE_USE_MOCKS=false`, `VITE_API_BASE_URL=https://api.legendary-arena.com`,
 `VITE_HANKO_TENANT_BASE_URL` from `DASHBOARD_HANKO_TENANT_BASE_URL`, and
@@ -340,7 +340,7 @@ live dashboard ungated from 2026-06-02. A Worker with `workers_dev` and
 
 CI runs a self-contained **Dashboard Gates** job
 ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) that wires the
-checks from `apps/dashboard/docs/code-checks-and-balances.md §11`. Because the
+checks from `docs/code-checks-and-balances.md §11` (now in bb-studio-dashboard). Because the
 app has no `@legendary-arena/*` runtime imports, the job needs no prior build
 artifacts. It first generates the two git-ignored data files
 (`prebuild:snapshot`, `prebuild:coverage`), then runs five **blocking** gates:
@@ -358,7 +358,7 @@ every PR.
 ### Operating model (design intent)
 
 The daily operating system the layout encodes is specified in
-[`apps/dashboard/docs/dashboard-operating-system.md`](../apps/dashboard/docs/dashboard-operating-system.md):
+[`docs/dashboard-operating-system.md`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/docs/dashboard-operating-system.md) in bb-studio-dashboard:
 a **Priority Action** widget collapses all signals into one "fix this first"
 decision, ranked by a deterministic cascade order (System-critical → Audience →
 Offense → Retention). Metric widgets report one of four statuses — **Pass /
@@ -421,20 +421,20 @@ threshold enforcement activates as real data sources are wired.
 
 ## Code Touchpoints
 
-- [`apps/dashboard/package.json`](../apps/dashboard/package.json) — scripts
+- [`package.json`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/package.json) in bb-studio-dashboard — scripts
   (`dev` / `build` / `typecheck` / `test` / `test:coverage` / `format:check`)
   and the dependency stack.
-- [`src/router/index.ts`](../apps/dashboard/src/router/index.ts) — routes and
+- [`src/router/index.ts`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/core/router/index.ts) — routes and
   the `isAuthenticated`-only guard (WP-241 / D-24004).
-- [`src/services/mocks.ts`](../apps/dashboard/src/services/mocks.ts) — mock
+- [`src/services/mocks.ts`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/plugins/legendary-arena/services/mocks.ts) — mock
   factories and the `fetch*` alias exports that switch on `liveMode`.
-- [`src/services/analyticsLiveFetchers.ts`](../apps/dashboard/src/services/analyticsLiveFetchers.ts)
+- [`src/services/analyticsLiveFetchers.ts`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/plugins/legendary-arena/services/analyticsLiveFetchers.ts)
   — `isLiveModeEnabled()`, the single LIVE-flip predicate.
-- [`src/auth/hankoClient.ts`](../apps/dashboard/src/auth/hankoClient.ts) — the
+- [`src/auth/hankoClient.ts`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/core/auth/hanko/hankoClient.ts) — the
   broker-confined Hanko wrapper (only `@teamhanko/*` importer).
-- [`src/main.ts`](../apps/dashboard/src/main.ts) — PrimeVue/Aura theme, ECharts
+- [`src/main.ts`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/main.ts) — PrimeVue/Aura theme, ECharts
   registration, synchronous initial-theme application.
-- `apps/dashboard/scripts/build-governance-snapshot.mjs`,
+- bb-studio-dashboard's generic adapters (`scripts/build-adapters.mjs`; they replaced `build-governance-snapshot.mjs`),
   `build-coverage-ledger.mjs` — the two build-time data generators.
 - [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) — the Dashboard
   Gates job (§3c).
@@ -457,20 +457,20 @@ threshold enforcement activates as real data sources are wired.
   Web Analytics / Plausible for traffic, Search Console for SEO), threshold
   widgets stay in no-data or mock mode and mock-mode-first remains the default
   posture. See the *Open Questions* in
-  [`dashboard-operating-system.md`](../apps/dashboard/docs/dashboard-operating-system.md).
+  [`dashboard-operating-system.md`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/docs/dashboard-operating-system.md).
 - **Which feeds show real data in production** depends on each widget's server
   route, not only the build. The live-mode pair (`VITE_USE_MOCKS` /
-  `VITE_API_BASE_URL`) is now committed in `dashboard-deploy.yml` (D-24690);
+  `VITE_API_BASE_URL`) is set from the instance's `live.apiBaseUrl` in bb-studio-dashboard (D-24690);
   check the widget's freshness badge rather than assuming a page is showing
   real data.
 
 ## References
 
-- [`apps/dashboard/docs/dashboard-operating-system.md`](../apps/dashboard/docs/dashboard-operating-system.md)
+- [`docs/dashboard-operating-system.md`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/docs/dashboard-operating-system.md) in bb-studio-dashboard
   — the daily operating-system design (phases, Priority Action, status model).
-- [`apps/dashboard/docs/build-vision-and-roadmap.md`](../apps/dashboard/docs/build-vision-and-roadmap.md),
-  [`jarvis-command-center.md`](../apps/dashboard/docs/jarvis-command-center.md),
-  [`code-checks-and-balances.md`](../apps/dashboard/docs/code-checks-and-balances.md)
+- [`docs/build-vision-and-roadmap.md`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/docs/build-vision-and-roadmap.md) in bb-studio-dashboard,
+  [`jarvis-command-center.md`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/docs/jarvis-command-center.md),
+  [`code-checks-and-balances.md`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/docs/code-checks-and-balances.md)
   — companion app design docs.
 - [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) — Dashboard Gates
   (§3c) and its blocking check set.
