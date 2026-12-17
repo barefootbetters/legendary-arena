@@ -32,12 +32,12 @@ source:
   - https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/plugins/legendary-arena/services/analyticsLiveFetchers.ts
   - https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/core/services/api.ts
   - https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/plugins/legendary-arena/services/endpoints.ts
-  - ../dashboard.json (its `pages`: the Players page is a panel list now)
+  - ../dashboard.json (its `pages`; the Players page is a panel list now)
   - ../apps/server/src/analytics/analytics.routes.ts
   - ../apps/server/src/dashboard/dashboardRuntime.routes.ts
   - ../apps/server/src/dashboard/dashboardDrReadiness.routes.ts
   - https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/plugins/legendary-arena/widgets/DrReadinessWidget.vue
-  - ../dashboard.json (its `pages`: System Health is a panel list now)
+  - ../dashboard.json (its `pages`; System Health is a panel list now)
   - https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/core/auth/hanko/hankoClient.ts
   - https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/main.ts
   - ../.github/workflows/ci.yml
