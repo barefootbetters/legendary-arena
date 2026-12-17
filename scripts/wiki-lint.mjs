@@ -345,7 +345,7 @@ function runLint() {
   if (jsonFlagIndex !== -1) {
     const outputPath = process.argv[jsonFlagIndex + 1];
     if (outputPath === undefined) {
-      throw new Error('The --json flag needs an output path, for example: --json apps/dashboard/src/data/wiki-lint.json');
+      throw new Error('The --json flag needs an output path, for example: --json wiki-lint.json');
     }
     const absoluteOutput = resolve(process.cwd(), outputPath);
     mkdirSync(dirname(absoluteOutput), { recursive: true });

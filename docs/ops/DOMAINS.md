@@ -29,7 +29,7 @@ define new architectural boundaries.
 | `legends.legendary-arena.com` | Public scoreboard (attract board) | Cloudflare Pages | [apps/legends-board](../../apps/legends-board) (WP-143) | live (domain since 2026-07-08; SPA shipped 2026-05-15, WP-143) |
 | `api.legendary-arena.com` | Game server REST + Socket.IO | DigitalOcean droplet (proxied Cloudflare A record; Origin cert, Full strict) | [apps/server](../../apps/server) | live (on the droplet since 2026-10-12; Render 2026-05-09 to 2026-10-12) |
 | `legendary-arena-server.onrender.com` | Retired Render origin of the API (deleted) | Render (suspended 2026-10-12; deleted 2026-10-22) | none — not a production hostname since 2026-10-12 | live probe, expects `404` (deleted) |
-| `dashboard.legendary-arena.com` | Internal admin dashboard | Cloudflare Worker + Access | [apps/dashboard](../../apps/dashboard); Worker `legendary-arena-dashboard` (D-24690) | live, gated |
+| `dashboard.legendary-arena.com` | Internal admin dashboard | Cloudflare Worker + Access | [bb-studio-dashboard](https://github.com/barefootbetters/bb-studio-dashboard) (instance `legendary-arena`); Worker `legendary-arena-dashboard` (D-24690) | live, gated |
 | `images.legendary-arena.com` | Card image CDN | Cloudflare R2 | external | live (canonical since 2026-07-16; legacy `images.barefootbetters.com` serves the same bucket, no redirect) |
 
 `state` legend: `live` = deployed and probed for health; `planned` = not yet
@@ -224,13 +224,13 @@ exists.
 ### dashboard
 **`dashboard.legendary-arena.com`** — internal admin dashboard, gated. Live since 2026-06-02; on a Cloudflare Worker since the D-24690 cutover.
 
-- **Source:** [apps/dashboard](../../apps/dashboard)
-- **Renderer:** Vite SPA, served by the assets-only Cloudflare Worker `legendary-arena-dashboard` ([`apps/dashboard/wrangler.jsonc`](../../apps/dashboard/wrangler.jsonc), SPA fallback; [`public/_headers`](../../apps/dashboard/public/_headers) applies unchanged)
-- **Deploy:** [`.github/workflows/dashboard-deploy.yml`](../../.github/workflows/dashboard-deploy.yml) on every push to `main` (the cadence of the Pages Git integration it replaced) or **Actions → dashboard-deploy → Run workflow**. It runs `pnpm --filter "@legendary-arena/dashboard..." build`, then `wrangler deploy`. Lint, typecheck and tests stay in `ci.yml` (Dashboard Gates). If Actions can't deploy, see [Manual deploy fallback](#manual-deploy-fallback).
+- **Source:** [`barefootbetters/bb-studio-dashboard`](https://github.com/barefootbetters/bb-studio-dashboard), instance `legendary-arena` and its `legendary-arena` plugin, reading this repo's [`dashboard.json`](../../dashboard.json). `apps/dashboard` was removed after the cutover (bb-studio-dashboard WP-011).
+- **Renderer:** Vite SPA, served by the assets-only Cloudflare Worker `legendary-arena-dashboard` ([`wrangler.jsonc`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/instances/legendary-arena/wrangler.jsonc) in bb-studio-dashboard, SPA fallback; [`public/_headers`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/public/_headers) applies unchanged)
+- **Deploy:** [`deploy-legendary-arena.yml`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/.github/workflows/deploy-legendary-arena.yml) in bb-studio-dashboard on every push to this repo's `main` (`dashboard-ping.yml` sends a `legendary-arena-updated` dispatch), nightly, or **Actions → deploy-legendary-arena → Run workflow** there. It builds the instance against this repo's checkout, checks the bundle, runs `wrangler deploy`, and probes that every path redirects to Access. Its gates run in that repo's CI. If Actions can't deploy, see [Manual deploy fallback](#manual-deploy-fallback).
 - **Gate:** Cloudflare Zero Trust Access application on the hostname (Free tier, Self-hosted application, Email One-time PIN identity provider, single-operator allow rule on `jeff@barefootbetters.com`). Hostname-based, so it carried over from Pages unchanged.
 - **One door only.** `workers_dev: false` and `preview_urls: false`, so there is no `*.workers.dev`, preview, or `pages.dev` hostname. Keep both `false`. (Before D-24690 the Pages project also served `legendary-arena-dashboard.pages.dev` and `<hash>.legendary-arena-dashboard.pages.dev` without Access — the production alias since 2026-06-02.)
-- **App sign-in:** Hanko ([`LoginPage.vue`](../../apps/dashboard/src/pages/auth/LoginPage.vue), WP-241), behind the Access gate. Live `/api/dash/*` routes on `api.legendary-arena.com` require an admin session and return `401` without one. The API's CORS allowlist has the custom domain only (and `localhost:4173` for local dev).
-- **Build env (set in the workflow):** live mode — `VITE_USE_MOCKS=false`, `VITE_API_BASE_URL=https://api.legendary-arena.com`, `VITE_HANKO_TENANT_BASE_URL` from `DASHBOARD_HANKO_TENANT_BASE_URL`, a repo variable or secret (the build refuses to run without it), `VITE_FEATURE_FLAGS` from `DASHBOARD_FEATURE_FLAGS` (optional, variable or secret). The live/mock switch is `isLiveModeEnabled()` (D-20601): live only when `VITE_USE_MOCKS !== 'true'` and `VITE_API_BASE_URL` is non-empty. See [`apps/dashboard/.env.example`](../../apps/dashboard/.env.example) for the full variable list. (Launched 2026-06-02 in mock mode per D-19702; real-data wiring landed in later WPs, starting with WP-373's billing + revenue routes.)
+- **App sign-in:** Hanko ([`LoginPage.vue`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/src/core/auth/hanko/LoginPage.vue), WP-241), behind the Access gate. Live `/api/dash/*` routes on `api.legendary-arena.com` require an admin session and return `401` without one. The API's CORS allowlist has the custom domain only (and `localhost:4173` for local dev).
+- **Build env (set in bb-studio-dashboard's workflow and the instance):** live mode — `VITE_USE_MOCKS=false`, `VITE_API_BASE_URL=https://api.legendary-arena.com`, `VITE_HANKO_TENANT_BASE_URL` from `DASHBOARD_HANKO_TENANT_BASE_URL`, a repo variable or secret (the build refuses to run without it), `VITE_FEATURE_FLAGS` from `DASHBOARD_FEATURE_FLAGS` (optional, variable or secret). The live/mock switch is `isLiveModeEnabled()` (D-20601): live only when `VITE_USE_MOCKS !== 'true'` and `VITE_API_BASE_URL` is non-empty. See [`.env.example`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/.env.example) in bb-studio-dashboard for the full variable list. (Launched 2026-06-02 in mock mode per D-19702; real-data wiring landed in later WPs, starting with WP-373's billing + revenue routes.)
 
 **Healthy response (unauthenticated):** `302` to a `*.cloudflareaccess.com`
 login URL, or `401`/`403`. **A `200` here is a failure** — it means the
@@ -456,7 +456,7 @@ applies.
 
 **`ewiki` or `dashboard` shows the Access login, but after auth returns a
 Cloudflare error or an empty `404`.** The gate works; the Worker is not
-serving. Check, in order: the latest `wiki-viewer` / `dashboard-deploy`
+serving. Check, in order: the latest `wiki-viewer` / bb-studio-dashboard `deploy-legendary-arena`
 workflow run on `main` succeeded (a missing `CLOUDFLARE_API_TOKEN` /
 `CLOUDFLARE_ACCOUNT_ID` secret fails it loudly); Workers & Pages → the
 Worker (`legendary-arena-wiki` / `legendary-arena-dashboard`) → Settings →
@@ -503,10 +503,10 @@ escalate to the BarefootBetters image-bucket owner.
 ## Manual deploy fallback
 
 Use this only when GitHub Actions can't deploy (an Actions outage, or the
-`wiki-viewer` / `dashboard-deploy` workflow is broken) and the ewiki or the
+`wiki-viewer` / `deploy-legendary-arena` workflow is broken) and the ewiki or the
 dashboard needs a deploy now. It runs the same build and the same
 `wrangler deploy` as the workflows (D-24690), from a workstation. When Actions
-works, re-run the workflow instead (**Actions → wiki-viewer / dashboard-deploy
+works, re-run the workflow instead (**Actions → wiki-viewer, or bb-studio-dashboard's deploy-legendary-arena
 → Run workflow** on `main`), because it also runs the gates this path skips.
 
 **Before either deploy** (PowerShell 7):
@@ -540,27 +540,30 @@ works, re-run the workflow instead (**Actions → wiki-viewer / dashboard-deploy
 2. Deploy: `pnpm dlx wrangler@4.149.0 deploy --config apps/wiki-viewer/wrangler.jsonc`.
    Add `--dry-run` first to see the file count without uploading.
 
-**dashboard** (`legendary-arena-dashboard`):
+**dashboard** (`legendary-arena-dashboard`): it builds and deploys from
+`barefootbetters/bb-studio-dashboard` now, so the fallback runs in a checkout of
+that repo, against a checkout of this one. Its runbook is that repo's
+`deploy-instance.yml`, which this follows.
 
-1. Install, then build with the workflow's environment. The worktree has full
-   git history, which the governance-snapshot step needs.
+1. In a bb-studio-dashboard checkout, build the `legendary-arena` instance
+   against this repo (full history, for the git-activity panel), with the
+   Hanko tenant:
    ```powershell
    pnpm install --frozen-lockfile
-   $env:VITE_USE_MOCKS = 'false'
-   $env:VITE_API_BASE_URL = 'https://api.legendary-arena.com'
+   $env:DASHBOARD_INSTANCE = 'legendary-arena'
+   $env:DASHBOARD_PROJECT_ROOT = 'C:\dev\legendary-arena'
    $env:VITE_HANKO_TENANT_BASE_URL = '<tenant URL>'
-   pnpm --filter "@legendary-arena/dashboard..." build
+   pnpm build
+   node scripts/check-bundle.mjs
    ```
-   The tenant URL is the `DASHBOARD_HANKO_TENANT_BASE_URL` repo secret, which
-   GitHub can't show. Read the same value from `HANKO_TENANT_BASE_URL` in the
-   API droplet's `/etc/la/.env` (Render → `legendary-arena-server` →
-   Environment before the 2026-10-12 cutover); it is the same tenant
-   (`apps/dashboard/.env.example`). It is not confidential: it
-   ships in the public bundle. Without it the login renders its
-   "unavailable" state. Also set `$env:VITE_FEATURE_FLAGS` if the
-   `DASHBOARD_FEATURE_FLAGS` secret/variable is set (it isn't, as of
-   2026-10-11).
-2. Deploy: `pnpm dlx wrangler@4.149.0 deploy --config apps/dashboard/wrangler.jsonc`.
+   The tenant URL is bb-studio-dashboard's `DASHBOARD_HANKO_TENANT_BASE_URL`
+   secret, which GitHub can't show. Read the same value from
+   `HANKO_TENANT_BASE_URL` in the API droplet's `/etc/la/.env`; it is the same
+   tenant. It is not confidential: it ships in the public bundle. Without it
+   the build stops. The live API base comes from the instance
+   (`instances/legendary-arena/instance.json`).
+2. Deploy from the same checkout:
+   `pnpm dlx wrangler@4 deploy --config instances/legendary-arena/wrangler.jsonc`.
 
 **After either deploy:**
 

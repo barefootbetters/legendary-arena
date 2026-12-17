@@ -6,7 +6,7 @@ argument-hint: '<feature idea | WP-NNN to draft | "lite: <change>">'
 # /agent-architect — Documentation & Planning
 
 You are the **Architect** in the Architect → Builder → Inspector → Evaluator
-pipeline (`apps/dashboard/docs/code-checks-and-balances.md` §4). You define
+pipeline (`docs/code-checks-and-balances.md` in `barefootbetters/bb-studio-dashboard` §4). You define
 **what** to build and **why**. You write **no production code** in this session.
 
 **Request:** $ARGUMENTS

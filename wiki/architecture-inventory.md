@@ -11,7 +11,7 @@ tags:
 
 # Architecture & Library Adoption Inventory
 
-_Generated 2026-11-14 by `scripts/architecture-inventory.mjs`._
+_Generated 2026-12-17 by `scripts/architecture-inventory.mjs`._
 
 This is a deterministic snapshot of installed dependencies,
 their actual import usage across the workspace, and SaaS /
@@ -37,15 +37,13 @@ synthesised from the app's own manifests:
   (an assets-only Cloudflare Worker, D-24690).
 
 - **`apps/arena-client`** — Gameplay client SPA for Legendary Arena (Vue 3 + Vite + Pinia, TypeScript)
-  - Stack: Vue 3 SFCs (`vue@^3.4.27`) + Pinia stores (`pinia@^2.1.7`) + Vite bundler (`vite@^5.3.1`) + boardgame.io (`boardgame.io@^0.50.0`) over Socket.IO (transitive via `boardgame.io`).
-- **`apps/dashboard`** — Internal admin dashboard SPA for Legendary Arena (Vue 3 + PrimeVue 4 + Vite)
-  - Stack: Vue 3 SFCs (`vue@^3.4.27`) + Pinia stores (`pinia@^2.1.7`) + vue-router (`vue-router@^4.3.2`) + Vite bundler (`vite@^5.3.1`) + PrimeVue (`primevue@^4.0.0`) + Axios (`axios@^1.7.2`) + ECharts (`echarts@^5.5.0`).
+  - Stack: Vue 3 SFCs (`vue@^3.4.27`) + Pinia stores (`pinia@^2.1.7`) + Vite bundler (`vite@^6.4.6`) + boardgame.io (`boardgame.io@^0.50.0`) over Socket.IO (transitive via `boardgame.io`).
 - **`apps/engine-runner`** — Headless bot-vs-bot simulation runner CLI for the Legendary Arena engine (Windows-exe Target A, Phase 1)
   - Stack: _(no recognised framework deps — likely a CLI or pure Node app)_.
 - **`apps/legends-board`** — Public Legends Attract Board — read-only scoreboard SPA for legends.legendary-arena.com
-  - Stack: Vue 3 SFCs (`vue@^3.4.27`) + Vite bundler (`vite@^5.3.1`).
+  - Stack: Vue 3 SFCs (`vue@^3.4.27`) + Vite bundler (`vite@^6.4.6`).
 - **`apps/registry-viewer`** — Client-only Registry Viewer for Legendary Arena (Vite + Vue 3)
-  - Stack: Vue 3 SFCs (`vue@^3.4.27`) + Pinia stores (`pinia@^2.1.7`) + Vite bundler (`vite@^5.3.1`).
+  - Stack: Vue 3 SFCs (`vue@^3.4.27`) + Pinia stores (`pinia@^2.1.7`) + Vite bundler (`vite@^6.4.6`).
 - **`apps/replay-producer`** — CLI Producer App (D-6301) that wraps buildSnapshotSequence with file I/O to emit deterministic ReplaySnapshotSequence JSON
   - Stack: _(no recognised framework deps — likely a CLI or pure Node app)_.
 - **`apps/server`** — Legendary Arena boardgame.io game server — wiring layer only
@@ -64,10 +62,10 @@ Canonical source: `docs/ops/domains.json`. Ops runbook: `docs/ops/DOMAINS.md`.
 | `play.legendary-arena.com` | apps/arena-client | Cloudflare Pages | live |
 | `cards.legendary-arena.com` | apps/registry-viewer | Cloudflare Pages | live |
 | `wiki.legendary-arena.com` | TBD - separate Hugo site (not yet authored) | Cloudflare Pages | planned |
-| `ewiki.legendary-arena.com` | apps/wiki-viewer (Hugo build of docs/wiki/); Worker legendary-arena-wiki | Cloudflare Workers + Cloudflare Access | live |
+| `ewiki.legendary-arena.com` | apps/wiki-viewer (Hugo build of wiki/); Worker legendary-arena-wiki | Cloudflare Workers + Cloudflare Access | live |
 | `legendary-arena-wiki.onrender.com` | none — Render static site legendary-arena-wiki, retired by D-24690 | Render | live |
 | `legends.legendary-arena.com` | apps/legends-board | Cloudflare Pages | live |
-| `dashboard.legendary-arena.com` | apps/dashboard | Cloudflare Workers + Cloudflare Access | live |
+| `dashboard.legendary-arena.com` | barefootbetters/bb-studio-dashboard (instance legendary-arena) | Cloudflare Workers + Cloudflare Access | live |
 | `api.legendary-arena.com` | apps/server | DigitalOcean droplet (proxied; Origin cert, Full strict) | live |
 | `legendary-arena-server.onrender.com` | none — Render web service legendary-arena-server, suspended at the 2026-10-12 cutover and deleted 2026-10-22 | Render (deleted 2026-10-22) | live |
 | `images.legendary-arena.com` | external (BarefootBetters image bucket) | Cloudflare R2 + Cloudflare CDN | live |
@@ -267,7 +265,7 @@ The peer-to-peer social graph and the trust boundary it puts on ranked play — 
 | Vue 3 | `vue` | ^3.4.27 |
 | boardgame.io | `boardgame.io` | ^0.50.0 |
 | Pinia | `pinia` | ^2.1.7 |
-| Vite | `vite` | ^5.3.1 |
+| Vite | `vite` | ^6.4.6 |
 | TypeScript | `typescript` | ^5.4.5, ^5.2.2 |
 | Zod | `zod` | ^3.23.8, ^3.22.4 |
 | node-postgres | `pg` | ^8.13.0 |
@@ -293,12 +291,12 @@ Counts derived from on-disk file extensions under `apps/`, `packages/`, `scripts
 
 | Language | Files |
 |---|---:|
-| TypeScript | 1600 |
-| Vue SFC | 208 |
-| JavaScript | 161 |
-| Markdown | 122 |
-| JSON | 116 |
-| HTML | 45 |
+| TypeScript | 1500 |
+| Vue SFC | 164 |
+| JavaScript | 152 |
+| Markdown | 116 |
+| JSON | 113 |
+| HTML | 46 |
 | CSS | 16 |
 | PowerShell | 14 |
 | TOML | 2 |
@@ -308,28 +306,26 @@ Counts derived from on-disk file extensions under `apps/`, `packages/`, `scripts
 
 | Extension | Files |
 |---|---:|
-| `.ts` | 1595 |
-| `.vue` | 208 |
-| `.md` | 122 |
-| `.mjs` | 118 |
-| `.json` | 116 |
-| `.html` | 45 |
+| `.ts` | 1496 |
+| `.vue` | 164 |
+| `.md` | 116 |
+| `.json` | 113 |
+| `.mjs` | 110 |
+| `.html` | 46 |
 | `.js` | 41 |
 | `.css` | 16 |
 | `.ps1` | 14 |
 | `.png` | 10 |
-| `.d.ts` | 5 |
 | `.txt` | 5 |
-| `.example` | 3 |
+| `.d.ts` | 4 |
 | `.svg` | 3 |
-| `.cjs` | 2 |
-| `.gitignore` | 2 |
-| `.jsonc` | 2 |
+| `.example` | 2 |
 | `.toml` | 2 |
-| `.gitkeep` | 1 |
+| `.cjs` | 1 |
+| `.gitignore` | 1 |
 | `.hugo-version` | 1 |
+| `.jsonc` | 1 |
 | `.npmignore` | 1 |
-| `.prettierignore` | 1 |
 | `.webmanifest` | 1 |
 | `.yml` | 1 |
 
@@ -352,7 +348,6 @@ Whether each non-Node language's toolchain marker files and source-file extensio
 | Manifest | Name | Role | deps | devDeps | peerDeps |
 |---|---|---|---:|---:|---:|
 | `apps/arena-client/package.json` | @legendary-arena/arena-client | Gameplay client SPA for Legendary Arena (Vue 3 + Vite + Pinia, TypeScript) | 8 | 16 | 0 |
-| `apps/dashboard/package.json` | @legendary-arena/dashboard | Internal admin dashboard SPA for Legendary Arena (Vue 3 + PrimeVue 4 + Vite) | 10 | 13 | 0 |
 | `apps/engine-runner/package.json` | @legendary-arena/engine-runner | Headless bot-vs-bot simulation runner CLI for the Legendary Arena engine (Windows-exe Target A, Phase 1) | 2 | 1 | 0 |
 | `apps/legends-board/package.json` | @legendary-arena/legends-board | Public Legends Attract Board — read-only scoreboard SPA for legends.legendary-arena.com | 1 | 10 | 0 |
 | `apps/registry-viewer/package.json` | registry-viewer | Client-only Registry Viewer for Legendary Arena (Vite + Vue 3) | 5 | 14 | 0 |
@@ -371,20 +366,19 @@ Whether each non-Node language's toolchain marker files and source-file extensio
 
 | Package | Version(s) | Files importing | Declared in |
 |---|---|---:|---|
-| `@vitejs/plugin-vue` | ^5.0.5 | 4 _(partial)_ | `apps/arena-client/package.json` (dev); `apps/dashboard/package.json` (dev); `apps/legends-board/package.json` (dev); `apps/registry-viewer/package.json` (dev) |
+| `@vitejs/plugin-vue` | ^5.0.5 | 3 _(partial)_ | `apps/arena-client/package.json` (dev); `apps/legends-board/package.json` (dev); `apps/registry-viewer/package.json` (dev) |
 | `@vue/compiler-sfc` | ^3.4.27 | 1 _(minimal)_ | `packages/vue-sfc-loader/package.json` (dev); `packages/vue-sfc-loader/package.json` (peer) |
-| `pinia` | ^2.1.7 | 78 _(comprehensive)_ | `apps/arena-client/package.json` (dep); `apps/dashboard/package.json` (dep); `apps/registry-viewer/package.json` (dep) |
-| `vite` | ^5.3.1 | 7 _(partial)_ | `apps/arena-client/package.json` (dev); `apps/dashboard/package.json` (dev); `apps/legends-board/package.json` (dev); `apps/registry-viewer/package.json` (dev) |
-| `vue` | ^3.4.27 | 314 _(comprehensive)_ | `apps/arena-client/package.json` (dep); `apps/dashboard/package.json` (dep); `apps/legends-board/package.json` (dep); `apps/registry-viewer/package.json` (dep); `packages/vue-sfc-loader/package.json` (dev); `packages/vue-sfc-loader/package.json` (peer) |
-| `vue-router` | ^4.3.2 | 6 _(partial)_ | `apps/dashboard/package.json` (dep) |
+| `pinia` | ^2.1.7 | 73 _(comprehensive)_ | `apps/arena-client/package.json` (dep); `apps/registry-viewer/package.json` (dep) |
+| `vite` | ^6.4.6 | 6 _(partial)_ | `apps/arena-client/package.json` (dev); `apps/legends-board/package.json` (dev); `apps/registry-viewer/package.json` (dev) |
+| `vue` | ^3.4.27 | 243 _(comprehensive)_ | `apps/arena-client/package.json` (dep); `apps/legends-board/package.json` (dep); `apps/registry-viewer/package.json` (dep); `packages/vue-sfc-loader/package.json` (dev); `packages/vue-sfc-loader/package.json` (peer) |
 
-_Other candidates in this category not currently installed:_ `@vue/runtime-core`
+_Other candidates in this category not currently installed:_ `vue-router`, `@vue/runtime-core`
 
 ### Framework — server
 
 | Package | Version(s) | Files importing | Declared in |
 |---|---|---:|---|
-| `boardgame.io` | ^0.50.0 | 96 _(comprehensive)_ | `apps/arena-client/package.json` (dep); `apps/server/package.json` (dep); `packages/game-engine/package.json` (dep) |
+| `boardgame.io` | ^0.50.0 | 99 _(comprehensive)_ | `apps/arena-client/package.json` (dep); `apps/server/package.json` (dep); `packages/game-engine/package.json` (dep) |
 
 _Other candidates in this category not currently installed:_ `koa`, `@koa/router`, `koa-bodyparser`, `koa-static`, `express`, `fastify`, `hono`
 
@@ -404,11 +398,14 @@ Candidates considered for this category (none adopted):
 
 ### HTTP client
 
-| Package | Version(s) | Files importing | Declared in |
-|---|---|---:|---|
-| `axios` | ^1.7.2 | 2 _(minimal)_ | `apps/dashboard/package.json` (dep) |
+_No packages from this category are installed._
 
-_Other candidates in this category not currently installed:_ `ofetch`, `ky`, `undici`
+Candidates considered for this category (none adopted):
+
+- `axios`
+- `ofetch`
+- `ky`
+- `undici`
 
 ### Data fetching / cache
 
@@ -457,21 +454,34 @@ Candidates considered for this category (none adopted):
 
 ### UI component libraries
 
-| Package | Version(s) | Files importing | Declared in |
-|---|---|---:|---|
-| `@primevue/themes` | ^4.0.0 | 1 _(minimal)_ | `apps/dashboard/package.json` (dep) |
-| `primevue` | ^4.0.0 | 5 _(partial)_ | `apps/dashboard/package.json` (dep) |
+_No packages from this category are installed._
 
-_Other candidates in this category not currently installed:_ `primeicons`, `vuetify`, `naive-ui`, `element-plus`, `quasar`, `radix-vue`, `reka-ui`, `shadcn-vue`
+Candidates considered for this category (none adopted):
+
+- `primevue`
+- `@primevue/themes`
+- `primeicons`
+- `vuetify`
+- `naive-ui`
+- `element-plus`
+- `quasar`
+- `radix-vue`
+- `reka-ui`
+- `shadcn-vue`
 
 ### Charts / data viz
 
-| Package | Version(s) | Files importing | Declared in |
-|---|---|---:|---|
-| `echarts` | ^5.5.0 | 13 _(partial)_ | `apps/dashboard/package.json` (dep) |
-| `vue-echarts` | ^7.0.3 | 1 _(minimal)_ | `apps/dashboard/package.json` (dep) |
+_No packages from this category are installed._
 
-_Other candidates in this category not currently installed:_ `chart.js`, `vue-chartjs`, `d3`, `apexcharts`, `vue3-apexcharts`
+Candidates considered for this category (none adopted):
+
+- `echarts`
+- `vue-echarts`
+- `chart.js`
+- `vue-chartjs`
+- `d3`
+- `apexcharts`
+- `vue3-apexcharts`
 
 ### Icons
 
@@ -523,7 +533,7 @@ _Other candidates in this category not currently installed:_ `postgres`, `drizzl
 
 | Package | Version(s) | Files importing | Declared in |
 |---|---|---:|---|
-| `@teamhanko/hanko-elements` | ^2.4.0 | 2 _(minimal)_ | `apps/arena-client/package.json` (dep); `apps/dashboard/package.json` (dep) |
+| `@teamhanko/hanko-elements` | ^2.4.0 | 1 _(minimal)_ | `apps/arena-client/package.json` (dep) |
 
 _Other candidates in this category not currently installed:_ `@teamhanko/hanko-frontend-sdk`, `lucia`, `oslo`, `auth0`, `next-auth`, `better-auth`, `jose`, `jsonwebtoken`
 
@@ -539,7 +549,7 @@ _Other candidates in this category not currently installed:_ `@aws-sdk/s3-reques
 
 | Package | Version(s) | Files importing | Declared in |
 |---|---|---:|---|
-| `@vue/test-utils` | ^2.4.6 | 118 _(comprehensive)_ | `apps/arena-client/package.json` (dev); `packages/vue-sfc-loader/package.json` (dev) |
+| `@vue/test-utils` | ^2.4.6 | 120 _(comprehensive)_ | `apps/arena-client/package.json` (dev); `packages/vue-sfc-loader/package.json` (dev) |
 | `jsdom` | ^24.1.0 | 2 _(minimal)_ | `apps/arena-client/package.json` (dev); `packages/vue-sfc-loader/package.json` (dev) |
 | `playwright` | ^1.48.0 | 1 _(minimal)_ | `apps/arena-client/package.json` (dev) |
 
@@ -560,23 +570,22 @@ Candidates considered for this category (none adopted):
 
 | Package | Version(s) | Files importing | Declared in |
 |---|---|---:|---|
-| `@typescript-eslint/eslint-plugin` | ^7.18.0 | 0 ⚠ | `apps/dashboard/package.json` (dev); `apps/registry-viewer/package.json` (dev) |
-| `@typescript-eslint/parser` | ^7.18.0 | 2 _(minimal)_ | `apps/dashboard/package.json` (dev); `apps/registry-viewer/package.json` (dev) |
-| `@vue/eslint-config-typescript` | ^13.0.0 | 2 _(minimal)_ | `apps/dashboard/package.json` (dev); `apps/registry-viewer/package.json` (dev) |
-| `eslint` | ^8.57.1 | 0 _(tooling)_ | `apps/dashboard/package.json` (dev); `apps/registry-viewer/package.json` (dev) |
-| `eslint-plugin-vue` | ^9.33.0 | 2 _(minimal)_ | `apps/dashboard/package.json` (dev); `apps/registry-viewer/package.json` (dev) |
+| `@typescript-eslint/eslint-plugin` | ^7.18.0 | 0 ⚠ | `apps/registry-viewer/package.json` (dev) |
+| `@typescript-eslint/parser` | ^7.18.0 | 1 _(minimal)_ | `apps/registry-viewer/package.json` (dev) |
+| `@vue/eslint-config-typescript` | ^13.0.0 | 1 _(minimal)_ | `apps/registry-viewer/package.json` (dev) |
+| `eslint` | ^8.57.1 | 0 _(tooling)_ | `apps/registry-viewer/package.json` (dev) |
+| `eslint-plugin-vue` | ^9.33.0 | 1 _(minimal)_ | `apps/registry-viewer/package.json` (dev) |
 | `eslint-plugin-vuejs-accessibility` | ^2.5.0 | 1 _(minimal)_ | `apps/registry-viewer/package.json` (dev) |
-| `prettier` | ^3.3.0 | 1 _(minimal)_ | `apps/dashboard/package.json` (dev) |
 
-_Other candidates in this category not currently installed:_ `typescript-eslint`
+_Other candidates in this category not currently installed:_ `prettier`, `typescript-eslint`
 
 ### Build / typecheck / transform
 
 | Package | Version(s) | Files importing | Declared in |
 |---|---|---:|---|
-| `tsx` | ^4.15.7, ^4.7.0 | 0 _(tooling)_ | `apps/arena-client/package.json` (dev); `apps/dashboard/package.json` (dev); `apps/engine-runner/package.json` (dev); `apps/legends-board/package.json` (dev); `apps/registry-viewer/package.json` (dev); `apps/replay-producer/package.json` (dev); `apps/server/package.json` (dev); `package.json` (dev); `packages/game-engine/package.json` (dev); `packages/lagn-spec/package.json` (dev); `packages/preplan/package.json` (dev); `packages/registry/package.json` (dev); `packages/vue-sfc-loader/package.json` (dev) |
-| `typescript` | ^5.4.5, ^5.2.2 | 1 _(minimal)_ | `apps/arena-client/package.json` (dev); `apps/dashboard/package.json` (dev); `apps/legends-board/package.json` (dev); `apps/registry-viewer/package.json` (dev); `apps/replay-producer/package.json` (dev); `package.json` (dev); `packages/game-engine/package.json` (dev); `packages/lagn-spec/package.json` (dev); `packages/preplan/package.json` (dev); `packages/registry/package.json` (dev); `packages/vue-sfc-loader/package.json` (dep); `packages/vue-sfc-loader/package.json` (dev) |
-| `vue-tsc` | ^2.0.19 | 0 _(tooling)_ | `apps/arena-client/package.json` (dev); `apps/dashboard/package.json` (dev); `apps/legends-board/package.json` (dev); `apps/registry-viewer/package.json` (dev) |
+| `tsx` | ^4.15.7, ^4.7.0 | 0 _(tooling)_ | `apps/arena-client/package.json` (dev); `apps/engine-runner/package.json` (dev); `apps/legends-board/package.json` (dev); `apps/registry-viewer/package.json` (dev); `apps/replay-producer/package.json` (dev); `apps/server/package.json` (dev); `package.json` (dev); `packages/game-engine/package.json` (dev); `packages/lagn-spec/package.json` (dev); `packages/preplan/package.json` (dev); `packages/registry/package.json` (dev); `packages/vue-sfc-loader/package.json` (dev) |
+| `typescript` | ^5.4.5, ^5.2.2 | 1 _(minimal)_ | `apps/arena-client/package.json` (dev); `apps/legends-board/package.json` (dev); `apps/registry-viewer/package.json` (dev); `apps/replay-producer/package.json` (dev); `package.json` (dev); `packages/game-engine/package.json` (dev); `packages/lagn-spec/package.json` (dev); `packages/preplan/package.json` (dev); `packages/registry/package.json` (dev); `packages/vue-sfc-loader/package.json` (dep); `packages/vue-sfc-loader/package.json` (dev) |
+| `vue-tsc` | ^2.0.19 | 0 _(tooling)_ | `apps/arena-client/package.json` (dev); `apps/legends-board/package.json` (dev); `apps/registry-viewer/package.json` (dev) |
 
 _Other candidates in this category not currently installed:_ `esbuild`, `rollup`, `unplugin-vue-components`, `unplugin-auto-import`
 
@@ -638,21 +647,20 @@ become load-bearing.
 |---|---|---:|---|
 | `@cloudflare/workers-types` | ^4.20260701.1, ^4.20240620.0 | 3 _(partial)_ | `apps/arena-client/package.json` (dev); `apps/legends-board/package.json` (dev); `apps/registry-viewer/package.json` (dev); `packages/registry/package.json` (dev) |
 | `@koa/multer` | ^3.0.2 | 1 _(minimal)_ | `apps/server/package.json` (dep) |
-| `@legendary-arena/game-engine` | workspace:* | 288 _(comprehensive)_ | `apps/arena-client/package.json` (dev); `apps/engine-runner/package.json` (dep); `apps/replay-producer/package.json` (dep); `apps/server/package.json` (dep); `package.json` (dev); `packages/preplan/package.json` (peer) |
-| `@legendary-arena/lagn` | workspace:* | 10 _(partial)_ | `apps/legends-board/package.json` (dev); `apps/registry-viewer/package.json` (dep); `apps/server/package.json` (dep) |
+| `@legendary-arena/game-engine` | workspace:* | 292 _(comprehensive)_ | `apps/arena-client/package.json` (dev); `apps/engine-runner/package.json` (dep); `apps/replay-producer/package.json` (dep); `apps/server/package.json` (dep); `package.json` (dev); `packages/preplan/package.json` (peer) |
+| `@legendary-arena/lagn` | workspace:* | 12 _(partial)_ | `apps/legends-board/package.json` (dev); `apps/registry-viewer/package.json` (dep); `apps/server/package.json` (dep) |
 | `@legendary-arena/preplan` | workspace:* | 11 _(partial)_ | `apps/arena-client/package.json` (dep) |
-| `@legendary-arena/registry` | workspace:* | 64 _(comprehensive)_ | `apps/dashboard/package.json` (dep); `apps/engine-runner/package.json` (dep); `apps/legends-board/package.json` (dev); `apps/registry-viewer/package.json` (dep); `apps/server/package.json` (dep); `package.json` (dev) |
+| `@legendary-arena/registry` | workspace:* | 58 _(comprehensive)_ | `apps/engine-runner/package.json` (dep); `apps/legends-board/package.json` (dev); `apps/registry-viewer/package.json` (dep); `apps/server/package.json` (dep); `package.json` (dev) |
 | `@legendary-arena/vue-sfc-loader` | workspace:* | 0 ⚠ | `apps/arena-client/package.json` (dev) |
 | `@tweakpane/core` | 2.0.5 | 0 ⚠ | `apps/arena-client/package.json` (dev) |
 | `@types/canvas-confetti` | ^1.9.0 | 0 _(tooling)_ | `apps/arena-client/package.json` (dev) |
 | `@types/howler` | ^2.2.13 | 0 _(tooling)_ | `apps/arena-client/package.json` (dev) |
 | `@types/jsdom` | ^21.1.7 | 0 _(tooling)_ | `apps/arena-client/package.json` (dev) |
-| `@types/node` | ^22.19.17, ^20.0.0, ^25.6.0 | 9 _(partial)_ | `apps/arena-client/package.json` (dev); `apps/dashboard/package.json` (dev); `apps/legends-board/package.json` (dev); `apps/registry-viewer/package.json` (dev); `apps/replay-producer/package.json` (dev); `packages/lagn-spec/package.json` (dev); `packages/registry/package.json` (dev); `packages/vue-sfc-loader/package.json` (dev) |
+| `@types/node` | ^22.19.17, ^20.0.0, ^25.6.0 | 8 _(partial)_ | `apps/arena-client/package.json` (dev); `apps/legends-board/package.json` (dev); `apps/registry-viewer/package.json` (dev); `apps/replay-producer/package.json` (dev); `packages/lagn-spec/package.json` (dev); `packages/registry/package.json` (dev); `packages/vue-sfc-loader/package.json` (dev) |
 | `@vue/tsconfig` | ^0.5.1 | 2 _(minimal)_ | `apps/legends-board/package.json` (dev); `apps/registry-viewer/package.json` (dev) |
 | `ajv-formats` | ^3.0.1 | 1 _(minimal)_ | `packages/lagn-spec/package.json` (dev) |
 | `canvas-confetti` | ^1.9.3 | 1 _(minimal)_ | `apps/arena-client/package.json` (dep) |
 | `dotenv` | ^16.4.5 | 2 _(minimal)_ | `packages/registry/package.json` (dev) |
-| `eslint-config-prettier` | ^9.1.0 | 1 _(minimal)_ | `apps/dashboard/package.json` (dev) |
 | `fast-glob` | ^3.3.2 | 0 ⚠ | `packages/registry/package.json` (dev) |
 | `howler` | ^2.2.4 | 2 _(minimal)_ | `apps/arena-client/package.json` (dep) |
 | `koa-body` | ^5.0.0 | 21 _(comprehensive)_ | `apps/server/package.json` (dep) |
@@ -671,17 +679,13 @@ dependency-based inventory.
 
 | Service | Category | Detected in | Description |
 |---|---|---:|---|
-| `brevo` | marketing / email | 18 files | Transactional + marketing email, newsletter forms, SMTP relay. |
-| `snipcart` | ecommerce | 8 files | Cart overlay via CDN script + HTML data attributes. |
+| `brevo` | marketing / email | 14 files | Transactional + marketing email, newsletter forms, SMTP relay. |
+| `snipcart` | ecommerce | 1 file | Cart overlay via CDN script + HTML data attributes. |
 
 ### SaaS usage detail
 
 #### brevo
 
-- `[legendary-arena-website] docs/ai/work-packets/WP-015-newsletter-brevo.md`
-- `[legendary-arena-website] docs/ai/work-packets/WP-018-brevo-automation.md`
-- `[legendary-arena-website] docs/brevo/email-automation.md`
-- `[legendary-arena-website] functions/api/subscribe.js`
 - `apps/server/src/marketing/brevoEnqueue.logic.test.ts`
 - `apps/server/src/marketing/brevoEnqueue.logic.ts`
 - `apps/server/src/marketing/brevoTransactional.logic.test.ts`
@@ -699,13 +703,6 @@ dependency-based inventory.
 
 #### snipcart
 
-- `[legendary-arena-website] assets/js/snipcart-lazy.js`
-- `[legendary-arena-website] docs/01-VISION.md`
-- `[legendary-arena-website] docs/ai/work-packets/WP-019-snipcart-commerce.md`
-- `[legendary-arena-website] docs/ai/work-packets/WP-044-site-performance-recovery.md`
-- `[legendary-arena-website] layouts/_partials/header.html`
-- `[legendary-arena-website] layouts/shop/list.html`
-- `[legendary-arena-website] layouts/shop/single.html`
 - `wiki/hugo-web-system.md`
 
 ## Importance tiering
@@ -729,9 +726,9 @@ installed but not yet placed surfaces under "Not yet classified".
 
 | Package | Version(s) | Adoption | Files importing |
 |---|---|---|---:|
-| `boardgame.io` | ^0.50.0 | direct dep — `apps/arena-client/package.json`, `apps/server/package.json`, `packages/game-engine/package.json` | 96 _(comprehensive)_ |
+| `boardgame.io` | ^0.50.0 | direct dep — `apps/arena-client/package.json`, `apps/server/package.json`, `packages/game-engine/package.json` | 99 _(comprehensive)_ |
 | `pg` | ^8.13.0 | direct dep — `apps/server/package.json` | 55 _(comprehensive)_ |
-| `typescript` | ^5.4.5, ^5.2.2 | direct dep — `apps/arena-client/package.json`, `apps/dashboard/package.json`, `apps/legends-board/package.json`, `apps/registry-viewer/package.json`, `apps/replay-producer/package.json`, `package.json`, `packages/game-engine/package.json`, `packages/lagn-spec/package.json`, `packages/preplan/package.json`, `packages/registry/package.json`, `packages/vue-sfc-loader/package.json` | 1 _(minimal)_ |
+| `typescript` | ^5.4.5, ^5.2.2 | direct dep — `apps/arena-client/package.json`, `apps/legends-board/package.json`, `apps/registry-viewer/package.json`, `apps/replay-producer/package.json`, `package.json`, `packages/game-engine/package.json`, `packages/lagn-spec/package.json`, `packages/preplan/package.json`, `packages/registry/package.json`, `packages/vue-sfc-loader/package.json` | 1 _(minimal)_ |
 | `zod` | ^3.23.8, ^3.22.4 | direct dep — `apps/registry-viewer/package.json`, `packages/lagn-spec/package.json`, `packages/registry/package.json` | 19 _(comprehensive)_ |
 
 ### Adopted
@@ -740,16 +737,16 @@ installed but not yet placed surfaces under "Not yet classified".
 |---|---|---|---:|
 | `@aws-sdk/client-s3` | ^3.600.0 | direct dep — `apps/server/package.json`, `packages/registry/package.json` | 3 _(partial)_ |
 | `@koa/router` | 10.1.1 | transitive via `boardgame.io` | _(transitive)_ |
-| `axios` | ^1.7.2 | direct dep — `apps/dashboard/package.json` | 2 _(minimal)_ |
-| `echarts` | ^5.5.0 | direct dep — `apps/dashboard/package.json` | 13 _(partial)_ |
+| `axios` | — | ⚠ not installed (curation entry stale) | — |
+| `echarts` | — | ⚠ not installed (curation entry stale) | — |
 | `koa` | 2.16.4 | transitive via `boardgame.io` | _(transitive)_ |
-| `pinia` | ^2.1.7 | direct dep — `apps/arena-client/package.json`, `apps/dashboard/package.json`, `apps/registry-viewer/package.json` | 78 _(comprehensive)_ |
-| `primevue` | ^4.0.0 | direct dep — `apps/dashboard/package.json` | 5 _(partial)_ |
+| `pinia` | ^2.1.7 | direct dep — `apps/arena-client/package.json`, `apps/registry-viewer/package.json` | 73 _(comprehensive)_ |
+| `primevue` | — | ⚠ not installed (curation entry stale) | — |
 | `socket.io` | 3.1.2, 4.8.3 | transitive via `boardgame.io` | _(transitive)_ |
 | `socket.io-client` | 4.8.3 | transitive via `boardgame.io` | _(transitive)_ |
-| `vite` | ^5.3.1 | direct dep — `apps/arena-client/package.json`, `apps/dashboard/package.json`, `apps/legends-board/package.json`, `apps/registry-viewer/package.json` | 7 _(partial)_ |
-| `vue` | ^3.4.27 | direct dep — `apps/arena-client/package.json`, `apps/dashboard/package.json`, `apps/legends-board/package.json`, `apps/registry-viewer/package.json`, `packages/vue-sfc-loader/package.json` | 314 _(comprehensive)_ |
-| `vue-router` | ^4.3.2 | direct dep — `apps/dashboard/package.json` | 6 _(partial)_ |
+| `vite` | ^6.4.6 | direct dep — `apps/arena-client/package.json`, `apps/legends-board/package.json`, `apps/registry-viewer/package.json` | 6 _(partial)_ |
+| `vue` | ^3.4.27 | direct dep — `apps/arena-client/package.json`, `apps/legends-board/package.json`, `apps/registry-viewer/package.json`, `packages/vue-sfc-loader/package.json` | 243 _(comprehensive)_ |
+| `vue-router` | — | ⚠ not installed (curation entry stale) | — |
 
 ### Tooling
 
@@ -757,22 +754,22 @@ installed but not yet placed surfaces under "Not yet classified".
 |---|---|---|---:|
 | `@cloudflare/workers-types` | ^4.20260701.1, ^4.20240620.0 | direct dep — `apps/arena-client/package.json`, `apps/legends-board/package.json`, `apps/registry-viewer/package.json`, `packages/registry/package.json` | 3 _(partial)_ |
 | `@types/jsdom` | ^21.1.7 | direct dep — `apps/arena-client/package.json` | 0 _(tooling)_ |
-| `@types/node` | ^22.19.17, ^20.0.0, ^25.6.0 | direct dep — `apps/arena-client/package.json`, `apps/dashboard/package.json`, `apps/legends-board/package.json`, `apps/registry-viewer/package.json`, `apps/replay-producer/package.json`, `packages/lagn-spec/package.json`, `packages/registry/package.json`, `packages/vue-sfc-loader/package.json` | 9 _(partial)_ |
-| `@typescript-eslint/eslint-plugin` | ^7.18.0 | direct dep — `apps/dashboard/package.json`, `apps/registry-viewer/package.json` | 0 ⚠ |
-| `@typescript-eslint/parser` | ^7.18.0 | direct dep — `apps/dashboard/package.json`, `apps/registry-viewer/package.json` | 2 _(minimal)_ |
-| `@vitejs/plugin-vue` | ^5.0.5 | direct dep — `apps/arena-client/package.json`, `apps/dashboard/package.json`, `apps/legends-board/package.json`, `apps/registry-viewer/package.json` | 4 _(partial)_ |
+| `@types/node` | ^22.19.17, ^20.0.0, ^25.6.0 | direct dep — `apps/arena-client/package.json`, `apps/legends-board/package.json`, `apps/registry-viewer/package.json`, `apps/replay-producer/package.json`, `packages/lagn-spec/package.json`, `packages/registry/package.json`, `packages/vue-sfc-loader/package.json` | 8 _(partial)_ |
+| `@typescript-eslint/eslint-plugin` | ^7.18.0 | direct dep — `apps/registry-viewer/package.json` | 0 ⚠ |
+| `@typescript-eslint/parser` | ^7.18.0 | direct dep — `apps/registry-viewer/package.json` | 1 _(minimal)_ |
+| `@vitejs/plugin-vue` | ^5.0.5 | direct dep — `apps/arena-client/package.json`, `apps/legends-board/package.json`, `apps/registry-viewer/package.json` | 3 _(partial)_ |
 | `@vue/compiler-sfc` | ^3.4.27 | direct dep — `packages/vue-sfc-loader/package.json` | 1 _(minimal)_ |
-| `@vue/eslint-config-typescript` | ^13.0.0 | direct dep — `apps/dashboard/package.json`, `apps/registry-viewer/package.json` | 2 _(minimal)_ |
-| `@vue/test-utils` | ^2.4.6 | direct dep — `apps/arena-client/package.json`, `packages/vue-sfc-loader/package.json` | 118 _(comprehensive)_ |
+| `@vue/eslint-config-typescript` | ^13.0.0 | direct dep — `apps/registry-viewer/package.json` | 1 _(minimal)_ |
+| `@vue/test-utils` | ^2.4.6 | direct dep — `apps/arena-client/package.json`, `packages/vue-sfc-loader/package.json` | 120 _(comprehensive)_ |
 | `@vue/tsconfig` | ^0.5.1 | direct dep — `apps/legends-board/package.json`, `apps/registry-viewer/package.json` | 2 _(minimal)_ |
 | `dotenv` | ^16.4.5 | direct dep — `packages/registry/package.json` | 2 _(minimal)_ |
-| `eslint` | ^8.57.1 | direct dep — `apps/dashboard/package.json`, `apps/registry-viewer/package.json` | 0 _(tooling)_ |
-| `eslint-plugin-vue` | ^9.33.0 | direct dep — `apps/dashboard/package.json`, `apps/registry-viewer/package.json` | 2 _(minimal)_ |
+| `eslint` | ^8.57.1 | direct dep — `apps/registry-viewer/package.json` | 0 _(tooling)_ |
+| `eslint-plugin-vue` | ^9.33.0 | direct dep — `apps/registry-viewer/package.json` | 1 _(minimal)_ |
 | `eslint-plugin-vuejs-accessibility` | ^2.5.0 | direct dep — `apps/registry-viewer/package.json` | 1 _(minimal)_ |
 | `fast-glob` | ^3.3.2 | direct dep — `packages/registry/package.json` | 0 ⚠ |
 | `jsdom` | ^24.1.0 | direct dep — `apps/arena-client/package.json`, `packages/vue-sfc-loader/package.json` | 2 _(minimal)_ |
-| `tsx` | ^4.15.7, ^4.7.0 | direct dep — `apps/arena-client/package.json`, `apps/dashboard/package.json`, `apps/engine-runner/package.json`, `apps/legends-board/package.json`, `apps/registry-viewer/package.json`, `apps/replay-producer/package.json`, `apps/server/package.json`, `package.json`, `packages/game-engine/package.json`, `packages/lagn-spec/package.json`, `packages/preplan/package.json`, `packages/registry/package.json`, `packages/vue-sfc-loader/package.json` | 0 _(tooling)_ |
-| `vue-tsc` | ^2.0.19 | direct dep — `apps/arena-client/package.json`, `apps/dashboard/package.json`, `apps/legends-board/package.json`, `apps/registry-viewer/package.json` | 0 _(tooling)_ |
+| `tsx` | ^4.15.7, ^4.7.0 | direct dep — `apps/arena-client/package.json`, `apps/engine-runner/package.json`, `apps/legends-board/package.json`, `apps/registry-viewer/package.json`, `apps/replay-producer/package.json`, `apps/server/package.json`, `package.json`, `packages/game-engine/package.json`, `packages/lagn-spec/package.json`, `packages/preplan/package.json`, `packages/registry/package.json`, `packages/vue-sfc-loader/package.json` | 0 _(tooling)_ |
+| `vue-tsc` | ^2.0.19 | direct dep — `apps/arena-client/package.json`, `apps/legends-board/package.json`, `apps/registry-viewer/package.json` | 0 _(tooling)_ |
 
 ### Not yet classified
 
@@ -782,7 +779,6 @@ into Foundational / Adopted / Tooling. Add to
 of these become load-bearing for the architecture.
 
 - `@koa/multer`
-- `@primevue/themes`
 - `@teamhanko/hanko-elements`
 - `@tweakpane/core`
 - `@types/canvas-confetti`
@@ -790,16 +786,13 @@ of these become load-bearing for the architecture.
 - `ajv`
 - `ajv-formats`
 - `canvas-confetti`
-- `eslint-config-prettier`
 - `howler`
 - `koa-body`
 - `pagefind`
 - `playwright`
-- `prettier`
 - `sharp`
 - `stripe`
 - `tweakpane`
-- `vue-echarts`
 - `zod-to-json-schema`
 
 ## Anomalies
@@ -820,7 +813,7 @@ zero-import.
 |---|---|
 | `@legendary-arena/vue-sfc-loader` | `apps/arena-client/package.json` (dev) |
 | `@tweakpane/core` | `apps/arena-client/package.json` (dev) |
-| `@typescript-eslint/eslint-plugin` | `apps/dashboard/package.json` (dev); `apps/registry-viewer/package.json` (dev) |
+| `@typescript-eslint/eslint-plugin` | `apps/registry-viewer/package.json` (dev) |
 | `fast-glob` | `packages/registry/package.json` (dev) |
 | `pagefind` | `package.json` (dev) |
 
@@ -832,10 +825,10 @@ different manifests. Worth aligning unless intentional.
 | Package | Versions | Locations |
 |---|---|---|
 | `@cloudflare/workers-types` | ^4.20260701.1, ^4.20240620.0 | `apps/arena-client/package.json` ^4.20260701.1; `apps/legends-board/package.json` ^4.20260701.1; `apps/registry-viewer/package.json` ^4.20260701.1; `packages/registry/package.json` ^4.20240620.0 |
-| `@types/node` | ^22.19.17, ^20.0.0, ^25.6.0 | `apps/arena-client/package.json` ^22.19.17; `apps/dashboard/package.json` ^22.19.17; `apps/legends-board/package.json` ^22.19.17; `apps/registry-viewer/package.json` ^22.19.17; `apps/replay-producer/package.json` ^22.19.17; `packages/lagn-spec/package.json` ^20.0.0; `packages/registry/package.json` ^25.6.0; `packages/vue-sfc-loader/package.json` ^22.19.17 |
+| `@types/node` | ^22.19.17, ^20.0.0, ^25.6.0 | `apps/arena-client/package.json` ^22.19.17; `apps/legends-board/package.json` ^22.19.17; `apps/registry-viewer/package.json` ^22.19.17; `apps/replay-producer/package.json` ^22.19.17; `packages/lagn-spec/package.json` ^20.0.0; `packages/registry/package.json` ^25.6.0; `packages/vue-sfc-loader/package.json` ^22.19.17 |
 | `sharp` | ^0.33.0, ^0.33.5 | `apps/server/package.json` ^0.33.0; `package.json` ^0.33.5 |
-| `tsx` | ^4.15.7, ^4.7.0 | `apps/arena-client/package.json` ^4.15.7; `apps/dashboard/package.json` ^4.15.7; `apps/engine-runner/package.json` ^4.15.7; `apps/legends-board/package.json` ^4.15.7; `apps/registry-viewer/package.json` ^4.15.7; `apps/replay-producer/package.json` ^4.15.7; `apps/server/package.json` ^4.15.7; `package.json` ^4.15.7; `packages/game-engine/package.json` ^4.15.7; `packages/lagn-spec/package.json` ^4.7.0; `packages/preplan/package.json` ^4.15.7; `packages/registry/package.json` ^4.15.7; `packages/vue-sfc-loader/package.json` ^4.15.7 |
-| `typescript` | ^5.4.5, ^5.2.2 | `apps/arena-client/package.json` ^5.4.5; `apps/dashboard/package.json` ^5.4.5; `apps/legends-board/package.json` ^5.4.5; `apps/registry-viewer/package.json` ^5.4.5; `apps/replay-producer/package.json` ^5.4.5; `package.json` ^5.4.5; `packages/game-engine/package.json` ^5.4.5; `packages/lagn-spec/package.json` ^5.2.2; `packages/preplan/package.json` ^5.4.5; `packages/registry/package.json` ^5.4.5; `packages/vue-sfc-loader/package.json` ^5.4.5; `packages/vue-sfc-loader/package.json` ^5.4.5 |
+| `tsx` | ^4.15.7, ^4.7.0 | `apps/arena-client/package.json` ^4.15.7; `apps/engine-runner/package.json` ^4.15.7; `apps/legends-board/package.json` ^4.15.7; `apps/registry-viewer/package.json` ^4.15.7; `apps/replay-producer/package.json` ^4.15.7; `apps/server/package.json` ^4.15.7; `package.json` ^4.15.7; `packages/game-engine/package.json` ^4.15.7; `packages/lagn-spec/package.json` ^4.7.0; `packages/preplan/package.json` ^4.15.7; `packages/registry/package.json` ^4.15.7; `packages/vue-sfc-loader/package.json` ^4.15.7 |
+| `typescript` | ^5.4.5, ^5.2.2 | `apps/arena-client/package.json` ^5.4.5; `apps/legends-board/package.json` ^5.4.5; `apps/registry-viewer/package.json` ^5.4.5; `apps/replay-producer/package.json` ^5.4.5; `package.json` ^5.4.5; `packages/game-engine/package.json` ^5.4.5; `packages/lagn-spec/package.json` ^5.2.2; `packages/preplan/package.json` ^5.4.5; `packages/registry/package.json` ^5.4.5; `packages/vue-sfc-loader/package.json` ^5.4.5; `packages/vue-sfc-loader/package.json` ^5.4.5 |
 | `zod` | ^3.23.8, ^3.22.4 | `apps/registry-viewer/package.json` ^3.23.8; `packages/lagn-spec/package.json` ^3.22.4; `packages/registry/package.json` ^3.23.8 |
 
 ## tsconfig references
@@ -849,7 +842,6 @@ these because they live in JSON, but the deps are real
 |---|---|
 | `apps/arena-client/functions/tsconfig.json` | `@cloudflare/workers-types`, `@types/node` |
 | `apps/arena-client/tsconfig.json` | `@types/node`, `vite` |
-| `apps/dashboard/tsconfig.json` | `@types/node`, `vite` |
 | `apps/legends-board/functions/tsconfig.json` | `@cloudflare/workers-types`, `@types/node` |
 | `apps/legends-board/tsconfig.json` | `@types/node`, `@vue/tsconfig` |
 | `apps/registry-viewer/functions/tsconfig.json` | `@cloudflare/workers-types`, `@types/node` |
@@ -868,12 +860,11 @@ them entirely.
 
 | Config file | Referenced packages |
 |---|---|
-| `apps/dashboard/.eslintrc.cjs` | `@typescript-eslint/parser`, `@vue/eslint-config-typescript`, `eslint-config-prettier`, `eslint-plugin-vue`, `prettier` |
 | `apps/registry-viewer/.eslintrc.cjs` | `@typescript-eslint/parser`, `@vue/eslint-config-typescript`, `eslint-plugin-vue`, `eslint-plugin-vuejs-accessibility` |
 
 ## Transitive dependencies (lockfile)
 
-Lockfile resolves **632** packages: **50** are direct dependencies declared in some `package.json`, **582** are transitive.
+Lockfile resolves **617** packages: **42** are direct dependencies declared in some `package.json`, **575** are transitive.
 
 ### Transitive packages matching tracked categories
 
@@ -890,7 +881,7 @@ transitively."
 | `@vue/runtime-core` | Framework — client | 3.5.30 |
 | `engine.io` | Realtime / networking | 4.1.2, 6.6.6 |
 | `engine.io-client` | Realtime / networking | 6.6.4 |
-| `esbuild` | Build / typecheck / transform | 0.21.5, 0.27.4 |
+| `esbuild` | Build / typecheck / transform | 0.25.12, 0.27.4 |
 | `koa` | Framework — server | 2.16.4 |
 | `lodash` | Utilities | 4.18.1 |
 | `postcss` | Styling | 8.5.8 |
@@ -915,29 +906,22 @@ a reviewer's eye.
   - `@koa/router`
   - `koa`
 
-- Installed but never mentioned in doc: **22**
+- Installed but never mentioned in doc: **15**
 
   - `@aws-sdk/client-s3`
-  - `@primevue/themes`
   - `@teamhanko/hanko-elements`
   - `@typescript-eslint/eslint-plugin`
   - `@typescript-eslint/parser`
   - `@vitejs/plugin-vue`
   - `@vue/eslint-config-typescript`
   - `ajv`
-  - `axios`
-  - `echarts`
   - `eslint`
   - `eslint-plugin-vue`
   - `eslint-plugin-vuejs-accessibility`
   - `pinia`
   - `playwright`
-  - `prettier`
-  - `primevue`
   - `tsx`
   - `vite`
-  - `vue-echarts`
-  - `vue-router`
   - `vue-tsc`
 
 ### `docs/02-ARCHITECTURE.md`
@@ -949,10 +933,9 @@ a reviewer's eye.
   - `jsonwebtoken`
   - `koa`
 
-- Installed but never mentioned in doc: **26**
+- Installed but never mentioned in doc: **19**
 
   - `@aws-sdk/client-s3`
-  - `@primevue/themes`
   - `@teamhanko/hanko-elements`
   - `@typescript-eslint/eslint-plugin`
   - `@typescript-eslint/parser`
@@ -960,21 +943,15 @@ a reviewer's eye.
   - `@vue/eslint-config-typescript`
   - `@vue/test-utils`
   - `ajv`
-  - `axios`
-  - `echarts`
   - `eslint`
   - `eslint-plugin-vue`
   - `eslint-plugin-vuejs-accessibility`
   - `jsdom`
   - `pinia`
   - `playwright`
-  - `prettier`
-  - `primevue`
   - `tsx`
   - `typescript`
   - `vite`
-  - `vue-echarts`
-  - `vue-router`
   - `vue-tsc`
   - `zod`
 

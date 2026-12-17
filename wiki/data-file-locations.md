@@ -106,7 +106,7 @@ table and probe runbook is [`docs/ops/DOMAINS.md`](../docs/ops/DOMAINS.md)
 | `cards.legendary-arena.com` | Card database / browser (Vue 3 SPA) | `apps/registry-viewer` | Cloudflare Pages | Public; reads the R2 `metadata/` mirror, not the repo |
 | `legends.legendary-arena.com` | Public scoreboard / attract board (Vue 3 SPA) | `apps/legends-board` | Cloudflare Pages | Public |
 | `api.legendary-arena.com` | Game server REST + Socket.IO, with its PostgreSQL | `apps/server` | DigitalOcean droplet behind Cloudflare (since 2026-10-12) | Public API |
-| `dashboard.legendary-arena.com` | Admin dashboard (Vue 3 SPA) | `apps/dashboard` | Cloudflare Worker | **Private** — Cloudflare Access |
+| `dashboard.legendary-arena.com` | Admin dashboard (Vue 3 SPA) | `barefootbetters/bb-studio-dashboard` (instance `legendary-arena`), reading `dashboard.json` | Cloudflare Worker | **Private** — Cloudflare Access |
 | `ewiki.legendary-arena.com` | This engineering wiki (Hugo) | `apps/wiki-viewer` building `wiki/` | Cloudflare Worker | **Private** — Cloudflare Access |
 | `images.legendary-arena.com` | Card images, avatars, audio, metadata mirror | R2 bucket `legendary-images` | Cloudflare R2 + CDN | Public per key, e.g. `/mdns/mdns-hr-blade-daywalker-ride-by-moonlight.webp` |
 | `wiki.legendary-arena.com` | Public player wiki | not yet authored | Cloudflare Pages | Planned |
@@ -245,7 +245,6 @@ match start** rather than bundling audio into the build. Full pipeline:
 | `packages/vue-sfc-loader/` | Test-time Vue SFC loader hook (dev/test only). |
 | `apps/server/` | boardgame.io server + REST API + persistence wiring. |
 | `apps/arena-client/` | Gameplay client SPA (`play.legendary-arena.com`). |
-| `apps/dashboard/` | Internal admin dashboard SPA (`dashboard.legendary-arena.com`). |
 | `apps/registry-viewer/` | Card browser (`cards.legendary-arena.com`). |
 | `apps/legends-board/` | Public read-only Legends scoreboard (`legends.legendary-arena.com`). |
 | `apps/engine-runner/` | Headless bot-vs-bot simulation runner CLI (D-24088). |
@@ -267,7 +266,7 @@ match start** rather than bundling audio into the build. Full pipeline:
   `legendary-arena-lab` repo (see
   [Ubuntu Lab Provisioning](ubuntu-lab-provisioning.md)).
 - [`apps/wiki-viewer/wrangler.jsonc`](../apps/wiki-viewer/wrangler.jsonc) and
-  [`apps/dashboard/wrangler.jsonc`](../apps/dashboard/wrangler.jsonc) — the
+  [`wrangler.jsonc`](https://github.com/barefootbetters/bb-studio-dashboard/blob/main/instances/legendary-arena/wrangler.jsonc) in bb-studio-dashboard — the
   assets-only Cloudflare Workers that serve the ewiki and the dashboard
   (D-24690).
 - [`.claude/`](../.claude/) — Claude Code harness config, rules, and skills.

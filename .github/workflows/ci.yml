@@ -28,9 +28,8 @@ jobs:
   # 2026-10-19), yet each ran every job twice (the PR, then the main push), about
   # 20 billed minutes a time. This job answers one question: did the change touch
   # ONLY files under docs/ or wiki/? The jobs marked "skipped on docs-only" read
-  # neither tree; every job that does read them (Coverage & Ledger Gates, Dashboard
-  # Gates, Workspace Unit Tests, whose `pnpm -r build` runs the dashboard's docs
-  # and wiki-lint prebuilds) runs on every change. It is fail-closed: any API
+  # neither tree; every job that does read them (Coverage & Ledger Gates,
+  # Workspace Unit Tests) runs on every change. It is fail-closed: any API
   # error, a truncated file list, a tag push or a new branch answers "false", and
   # the skipped jobs gate on `!cancelled()` so they still run if this job fails.
   # A job skipped by `if:` reports as passing to branch protection, which is what
@@ -333,12 +332,9 @@ jobs:
         run: pnpm ledger:numbers:check
 
       # why (WP-455 / D-24275): the WORK_INDEX WP-row format drift guard, as a
-      # dedicated, self-describing gate. The same canonical WORK_INDEX_ROW_PATTERN
-      # is already enforced by the dashboard's workIndexRowPattern.test.ts inside
-      # the Dashboard Gates job, but there a drifted row surfaces confusingly as a
-      # coverage failure (twice mis-diagnosed during the WP-453/454 arc). This step
-      # names the failure for what it is. It reuses the single-source pattern by
-      # extraction (no second regex copy). Reads markdown only — no build dependency.
+      # dedicated, self-describing gate. The canonical WORK_INDEX_ROW_PATTERN lives
+      # in scripts/check-workindex-rows.mjs since the dashboard left this repo
+      # (bb-studio-dashboard WP-011). Reads markdown only — no build dependency.
       - name: WORK_INDEX row-pattern check
         run: pnpm workindex:rows:check
 
@@ -379,90 +375,6 @@ jobs:
         run: |
           pnpm workindex:liveverify:test
           pnpm workindex:liveverify:check
-
-  # ── 3c. Dashboard gates ──────────────────────────────────────────────────────
-  # why: wires the apps/dashboard checks from
-  # apps/dashboard/docs/code-checks-and-balances.md §11 into CI. The dashboard is
-  # self-contained (no @legendary-arena/* runtime imports), so this job needs no
-  # prior build artifacts and runs independently of the registry chain.
-  # lint / typecheck / coverage / format / build all run as blocking gates.
-  dashboard:
-    name: Dashboard Gates
-    runs-on: ubuntu-latest
-    steps:
-      # why: fetch-depth 0 gives the governance-snapshot generator full git
-      # history (it reads `git log`); a shallow clone would thin the snapshot.
-      - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-
-      - uses: pnpm/action-setup@v5
-
-      - uses: actions/setup-node@v5
-        with: { node-version-file: .node-version, cache: pnpm }
-
-      - run: pnpm install --frozen-lockfile
-
-      # why: src/data/governance-snapshot.json is generated at build time and
-      # gitignored, but useGovernanceSnapshot.ts imports it statically — so it
-      # must exist before typecheck / test / build can resolve the module.
-      - name: Generate governance snapshot
-        run: pnpm --filter @legendary-arena/dashboard prebuild:snapshot
-
-      # why: src/data/coverage-ledger.json is a build-time copy of the committed
-      # hero mechanic ledger (gitignored) imported statically by useCoverageLedger
-      # — it must exist before typecheck / test / build can resolve the module.
-      - name: Generate coverage ledger
-        run: pnpm --filter @legendary-arena/dashboard prebuild:coverage
-
-      # why (WP-487): src/data/effect-implementation-index.json is a build-time
-      # copy of the committed Effect Implementation Index (gitignored) imported
-      # statically by useEffectIndex — it must exist before typecheck / test /
-      # build can resolve the module (the same reason as the coverage ledger above).
-      - name: Generate effect index
-        run: pnpm --filter @legendary-arena/dashboard prebuild:effect-index
-
-      # why (WP-598): src/data/par-fidelity.json is a build-time copy of the
-      # committed WP-597 PAR profile artifacts (gitignored) imported statically by
-      # useParFidelity — it must exist before typecheck / test / build can resolve
-      # the module (the same reason as the coverage ledger + effect index above).
-      - name: Generate PAR fidelity bundle
-        run: pnpm --filter @legendary-arena/dashboard prebuild:par
-
-      # why: the Inspector lane imports the wiki lint report (src/data/wiki-lint.json,
-      # gitignored); generate it before typecheck/test/build can resolve the module
-      # (the same reason as the PAR fidelity bundle above).
-      - name: Generate wiki lint report
-        run: pnpm --filter @legendary-arena/dashboard prebuild:wiki-lint
-
-      # why: the Evaluator lane imports the coach eval summary (src/data/coach-eval.json,
-      # gitignored), copied from the committed docs/ai/evaluations report or a
-      # `missing` stub; generate it before typecheck/test/build resolve the module.
-      - name: Generate coach eval summary
-        run: pnpm --filter @legendary-arena/dashboard prebuild:coach-eval
-
-      # why (WP-487): the dashboard now imports @legendary-arena/registry/schema
-      # (the /schema subpath resolves to the registry dist) — its first workspace
-      # dependency. Build the registry dist so typecheck / test / build can resolve
-      # the module; nothing built it in this job before (the dashboard had only
-      # external npm deps).
-      - name: Build registry dist
-        run: pnpm registry:build
-
-      - name: Lint dashboard
-        run: pnpm --filter @legendary-arena/dashboard lint
-
-      - name: Typecheck dashboard
-        run: pnpm --filter @legendary-arena/dashboard typecheck
-
-      - name: Test dashboard (coverage thresholds)
-        run: pnpm --filter @legendary-arena/dashboard test:coverage
-
-      - name: Format check dashboard
-        run: pnpm --filter @legendary-arena/dashboard format:check
-
-      - name: Build dashboard
-        run: pnpm --filter @legendary-arena/dashboard build
 
   # ── 3e. LAGN schema drift guard ──────────────────────────────────────────────
   # why: packages/lagn-spec/schemas/lagn-v1.json is generated from the Zod source
@@ -517,7 +429,7 @@ jobs:
   # ── 3h. SPA asset-masking gate ───────────────────────────────────────────────
   # why: every SPA here is served with an SPA fallback — Pages' built-in
   # fallback (no top-level 404.html) for legends-board, arena-client and
-  # registry-viewer, and the dashboard Worker's not_found_handling. The
+  # registry-viewer. The
   # fallback is required for client-side routing, but when a hashed bundle
   # referenced by index.html is absent the request does NOT 404 — it returns
   # index.html with HTTP 200 and Content-Type: text/html. The browser gets HTML where it expects a
@@ -526,16 +438,14 @@ jobs:
   # legends.legendary-arena.com 2026-07-18. A reachability probe reports a healthy
   # 200 for that state (the HTML itself serves fine), so this needs its own gate.
   #
-  # All four SPAs are checked here (arena-client, legends-board, registry-viewer,
-  # dashboard): "the build emitted every artifact its own index.html names" holds
+  # All three SPAs are checked here (arena-client, legends-board, registry-viewer;
+  # the dashboard builds in bb-studio-dashboard now): "the build emitted every artifact its own index.html names" holds
   # on every surface, and it costs nothing extra once the workspace is built.
   #
   # This job is the hermetic half: it verifies every asset referenced by each
   # built index.html actually exists in the build output. The deploy/edge-drift
   # half — the failure class actually observed — cannot be seen from PR CI and
-  # runs nightly against the live origins in spa-assets-nightly.yml. That nightly
-  # covers legends/play/cards but NOT dashboard, which is behind Cloudflare Access
-  # and cannot be probed unauthenticated; dashboard's coverage is build-time only.
+  # runs nightly against the live origins in spa-assets-nightly.yml (legends/play/cards).
   spa-assets:
     name: SPA Asset Masking
     needs: changes
@@ -552,7 +462,7 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      # why: `pnpm -r build` emits the four SPA dist/ trees this gate inspects, and builds their workspace dependencies in
+      # why: `pnpm -r build` emits the three SPA dist/ trees this gate inspects, and builds their workspace dependencies in
       # order (arena-client resolves game-engine and preplan dist at build time).
       - name: Build workspace
         run: pnpm -r build
@@ -583,12 +493,8 @@ jobs:
       - name: Build workspace
         run: pnpm -r build
 
-      # why: the dashboard suite is excluded here because the Dashboard Gates
-      # job already runs it with stricter coverage thresholds (test:coverage)
-      # on a fetch-depth-0 checkout its governance-snapshot generator prefers;
-      # re-running it here would only duplicate runtime on a shallow clone.
       - name: Run workspace test suites
-        run: pnpm -r --filter '!@legendary-arena/dashboard' test
+        run: pnpm -r test
 
       # why: the workspace root is excluded from `pnpm -r` and has no plain
       # `test` script, so the roadmap-counts generator suite is otherwise
