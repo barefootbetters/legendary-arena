@@ -35,9 +35,13 @@ source:
   - ../apps/arena-client/src/audio/sfxManifest.ts
   - ../apps/arena-client/src/composables/useSoundEffects.ts
   - ../ewiki/sound-effects/strike-blocked.py
+  - ../ewiki/sound-effects/bystander-revealed.py
+  - ../ewiki/sound-effects/deck-shuffled.py
+  - ../ewiki/sound-effects/hero-ability.py
+  - ../ewiki/sound-effects/excessive-violence.py
   - ../scripts/upload-move-sfx-to-r2.mjs
   - ../docs/ai/ARCHITECTURE.md
-last-reviewed: 2026-10-29
+last-reviewed: 2026-12-17
 ---
 
 # Sound Effects
@@ -87,7 +91,7 @@ suppressed flash.
 
 - Client-only audio foundation — WP-412 / D-24224.
 - [Surface-1](#surface-1) notable-event
-  cues (**all ten variants**) — WP-412 / D-24224; the exhaustive
+  cues (**all twelve variants**) — WP-412 / D-24224; the exhaustive
   [`sfxManifest.ts`](../apps/arena-client/src/audio/sfxManifest.ts)
   (`Record<SfxEventKey, string>`) maps every `NotableGameEventType` to a clip, and
   [`useSoundEffects.ts`](../apps/arena-client/src/composables/useSoundEffects.ts)
@@ -112,6 +116,11 @@ suppressed flash.
   into its stronger second form. In `sfxManifest` like every notable-event cue,
   so it plays on the same `notableEvents` frame as the surge bloom + "TRANSFORMED!"
   word ([Visual Effects](visual-effects.md#surface-transform)).
+- **The last four notable-event clips** — uploaded 2026-12-17, ORIGINAL synthesis,
+  each with its generator in `ewiki/sound-effects/`: `bystander-revealed.mp3`
+  (WP-602), `deck-shuffled.mp3` (WP-642), `hero-ability.mp3` (WP-697) and
+  `excessive-violence.mp3` (WP-746). Their manifest URLs had shipped with the
+  feature work; with the bytes live, every `sfxManifest` entry now plays.
 
 **Approved design** (contracted, not yet built):
 
@@ -141,7 +150,7 @@ drive audio:
 #### Surface 1 — Notable events (the primary, ready-made hook) {#surface-1}
 
 `NotableGameEvent` is the engine's append-only record of high-level
-player-visible outcomes. Ten variants are locked, and — unlike the
+player-visible outcomes. Twelve variants are locked, and — unlike the
 game log — they **are** projected as `UIState.notableEvents`. The arena
 client already streams them through
 [`useNotableEventStream.ts`](../apps/arena-client/src/composables/useNotableEventStream.ts)
@@ -154,14 +163,19 @@ exhaustive [`sfxManifest.ts`](../apps/arena-client/src/audio/sfxManifest.ts)
 CC0 clip, and [`useSoundEffects.ts`](../apps/arena-client/src/composables/useSoundEffects.ts)
 — a sibling of the overlay stream with its own append-only cursor — fires
 **one clip per newly-appended notable event**, in array order, with no throttle
-(including `strikeBlocked` and `transformResolved`). Two variants play
-**ORIGINAL-synthesis** clips **live on R2** (no CC0 obligation — the cleanest
-commercial posture): `strikeBlocked` (WP-644, `strike-blocked.mp3`) and
-`transformResolved` (WP-672, `transform.mp3` — a gamma power-surge). The other two
-recent variants, `bystanderRevealed` (WP-602) and `deckReshuffled` (WP-642), are
-mapped in the manifest but their CC0 bytes are **operator-pending on R2** (a
-not-yet-uploaded clip 404s on preload and no-ops, so the sting starts the moment
-the byte lands).
+(including `strikeBlocked` and `transformResolved`). **Every one of the twelve
+clips is live on R2.** The six variants added after WP-412 play
+**ORIGINAL-synthesis** clips (no CC0 obligation — the cleanest commercial
+posture), each generated deterministically by a numpy script in
+`ewiki/sound-effects/`: `strikeBlocked` (WP-644, `strike-blocked.mp3`),
+`transformResolved` (WP-672, `transform.mp3` — a gamma power-surge), and, uploaded
+2026-12-17, `bystanderRevealed` (WP-602, `bystander-revealed.mp3`),
+`deckReshuffled` (WP-642, `deck-shuffled.mp3`), `heroEffectResolved` (WP-697,
+`hero-ability.mp3`) and `excessiveViolenceFired` (WP-746,
+`excessive-violence.mp3`). Those four had shipped their manifest URLs months
+earlier with the byte left for later, so until 2026-12-17 each 404'd on preload
+and played silence under its overlay — the fail-soft no-op the manifest relies
+on, which is also why nothing reported the gap.
 
 | Event (`NotableGameEventType`) | Fires when | Suggested sound character | Candidate CC0 source |
 |---|---|---|---|
@@ -171,10 +185,12 @@ the byte lands).
 | `fightResolved` | A player defeats a villain or henchman in the City | Triumphant impact/hit, with a coin/bystander flourish when `bystandersRescued > 0` | Kenney Impact Sounds; OpenGameArt 80 CC0 RPG SFX (coins/gems) |
 | `mastermindDefeated` | All tactics defeated — the Mastermind is vanquished (win) | Victory fanfare — the biggest positive cue in the game | OpenGameArt CC0 Cinematic; Kenney RPG Audio |
 | `healResolved` | A player uses the Wound Healing ability (KOs Wounds from hand) | Soft restorative chime / positive heal shimmer | Kenney Interface Sounds (positive); OpenGameArt 80 CC0 RPG SFX (heal) |
-| `bystanderRevealed` | A Bystander is revealed from the villain deck and captured — by the City villain closest to the Villain Deck, or the Mastermind when the City is empty (WP-602) | Short "someone's in danger" civilian sting — the beat that sets up a rescue | Kenney Interface Sounds; OpenGameArt CC0 |
-| `deckReshuffled` | A start-of-turn draw empties a player's hero deck and the discard reshuffles back into it (WP-642) | Calm shuffle / riffle — an informational "you cycled your deck", never alarming | OpenGameArt Card Game Sounds ("Shuffle") |
+| `bystanderRevealed` | A Bystander is revealed from the villain deck and captured — by the City villain closest to the Villain Deck, or the Mastermind when the City is empty (WP-602) | Short "someone's in danger" civilian sting — the beat that sets up a rescue: a gasp, two string stabs, then a held tritone with a nervous tremolo that never resolves | ORIGINAL synthesis (`bystander-revealed.mp3`, live on R2; `ewiki/sound-effects/bystander-revealed.py`) |
+| `deckReshuffled` | A start-of-turn draw empties a player's hero deck and the discard reshuffles back into it (WP-642) | Calm shuffle / riffle — an informational "you cycled your deck", never alarming: a riffle of individual card snaps, the bridge, two soft taps squaring the deck. Mixed quieter than the event stings | ORIGINAL synthesis (`deck-shuffled.mp3`, live on R2; `ewiki/sound-effects/deck-shuffled.py`) |
 | `strikeBlocked` | A player **avoids** a threat by revealing a Hero — a Master Strike skip (Magneto/Dr. Doom/Loki), a reveal-or-punish Scheme Twist dodge, a villain Ambush dodge, or a villain Fight/Escape reveal-or-wound dodge (`threatKind: masterStrike \| schemeTwist \| ambush \| fight \| escape`) (WP-644..651) | Metallic **block clang** — the defensive mirror of the Master Strike sting. **One clip for all five threat classes** (the SFX keys on `event.type`, not `threatKind`; only the visual burst recolours) | ORIGINAL synthesis (`strike-blocked.mp3`, live on R2; WP-644 / #1812) |
 | `transformResolved` | A Hero base card meets its printed [Transform](transform.md) condition and swaps into its stronger second form — the World War Hulk signature mechanic (She-Hulk / Amadeus Cho are the supported bases today) (WP-672) | Gamma **power-surge** — a rising energy charge into a bright harmonic major-triad bloom, the *positive* twin of the Master Strike sting (a hero powering up, not deflecting). One clip; plays on the same frame as the surge bloom + "TRANSFORMED!" word | ORIGINAL synthesis (`transform.mp3`, live on R2; WP-672 / #1937) |
+| `heroEffectResolved` | A Hero ability does work the player cannot see happen and the overlay surfaces it — v1 the deck-top reveal-for-attack (Jade Giantess), hit or miss (WP-697) | Light **power-up chime** — three glassy notes climbing in fifths (D-A-E) with no third, so it reads as "your hero did something", not as a win; it also fires on a miss ("left on top"). Sits back in the mix and stays in tune with `combo-small` on a shared frame | ORIGINAL synthesis (`hero-ability.mp3`, live on R2; `ewiki/sound-effects/hero-ability.py`) |
+| `excessiveViolenceFired` | A Fight paid with more attack than needed fires the player's enrolled Excessive Violence abilities (WP-746) | Harsh overspend **"unleash" hit** — two blade swishes, a distorted low punch landing at 0.14 s (the peak of the 480 ms crimson slash bloom), then a ragged tearing tail. The harshest clip in the set; the inverse of the clean shield-block clang | ORIGINAL synthesis (`excessive-violence.mp3`, live on R2; `ewiki/sound-effects/excessive-violence.py`) |
 
 #### Surface 1b — Sub-effects inside a fight or ambush (`appliedEffects`)
 
@@ -715,11 +731,12 @@ surfaces above.
 > manifests — keep them in sync, changing a filename here only when the manifest
 > changes: (1) the six Surface-1 event clips previewed below (Master Strike, Scheme
 > Twist, Villain Ambush, Villain defeated, Mastermind defeated, Heal) **plus
-> `strikeBlocked`** (live, ORIGINAL synthesis — previewed further down) match
-> **seven** of the nine entries in
-> [`sfxManifest.ts`](../apps/arena-client/src/audio/sfxManifest.ts); the other two
-> (`bystanderRevealed`, `deckReshuffled`) are mapped there too but have no preview
-> here yet and their CC0 bytes are operator-pending on R2; (2) the five
+> the five ORIGINAL-synthesis clips previewed further down** (`strikeBlocked`,
+> `bystanderRevealed`, `deckReshuffled`, `heroEffectResolved`,
+> `excessiveViolenceFired`) match **eleven** of the twelve entries in
+> [`sfxManifest.ts`](../apps/arena-client/src/audio/sfxManifest.ts); the twelfth,
+> `transformResolved` (`transform.mp3`), is live too but has no preview here yet;
+> (2) the five
 > Surface-2 move clips (Play a card, Recruit a hero, Attack a villain, Draw cards,
 > End turn) match
 > [`moveSfxManifest.ts`](../apps/arena-client/src/audio/moveSfxManifest.ts) (WP-421);
@@ -757,6 +774,24 @@ surfaces above.
 half of the [shield-block VfxOverlay burst](visual-effects.md#surface-block):
 
 {{< audio src="https://images.legendary-arena.com/audio/sound-effects/strike-blocked.mp3" caption="Shipped strike-blocked.mp3 — LIVE on R2; the clip play.legendary-arena.com plays on a strikeBlocked event (sfxManifest.ts). ORIGINAL synthesis (no CC0/third-party obligation — the cleanest commercial posture), not a sourced sample: a bright metal-contact chk → an inharmonic struck-disc clang → an upward deflection ping (relief, mirroring the Cap-shield intercept). Regenerate: python ewiki/sound-effects/strike-blocked.py" >}}
+
+**Bystander revealed (`bystanderRevealed`)** — a worried civilian sting that sets
+up the rescue:
+
+{{< audio src="https://images.legendary-arena.com/audio/sound-effects/bystander-revealed.mp3" caption="Shipped bystander-revealed.mp3 — LIVE on R2 (2026-12-17); plays on a bystanderRevealed event (sfxManifest.ts). ORIGINAL synthesis (no CC0/third-party obligation): a gasp → two string stabs → a held Bb-over-E tritone with a quickening tremolo that never resolves. Regenerate: python ewiki/sound-effects/bystander-revealed.py" >}}
+
+**Deck reshuffled (`deckReshuffled`)** — a calm card riffle:
+
+{{< audio src="https://images.legendary-arena.com/audio/sound-effects/deck-shuffled.mp3" caption="Shipped deck-shuffled.mp3 — LIVE on R2 (2026-12-17); plays on a deckReshuffled event (sfxManifest.ts). ORIGINAL synthesis (no CC0/third-party obligation): a riffle built from individual card snaps → the bridge cascading flat → two taps squaring the deck. Regenerate: python ewiki/sound-effects/deck-shuffled.py" >}}
+
+**Hero ability (`heroEffectResolved`)** — a light power-up chime:
+
+{{< audio src="https://images.legendary-arena.com/audio/sound-effects/hero-ability.mp3" caption="Shipped hero-ability.mp3 — LIVE on R2 (2026-12-17); plays on a heroEffectResolved event (sfxManifest.ts). ORIGINAL synthesis (no CC0/third-party obligation): an airy lift into three glassy notes climbing in fifths (D-A-E). Regenerate: python ewiki/sound-effects/hero-ability.py" >}}
+
+**Excessive Violence (`excessiveViolenceFired`)** — the overspend hit, the audio half
+of the [crossed-swords slash beat](visual-effects.md):
+
+{{< audio src="https://images.legendary-arena.com/audio/sound-effects/excessive-violence.mp3" caption="Shipped excessive-violence.mp3 — LIVE on R2 (2026-12-17); plays on an excessiveViolenceFired event (sfxManifest.ts). ORIGINAL synthesis (no CC0/third-party obligation): two downward blade swishes → a steel scrape and a distorted low punch timed to the slash bloom's peak → a ragged tearing tail. Regenerate: python ewiki/sound-effects/excessive-violence.py" >}}
 
 **Wound gained (`woundCount` increase)** — a dull, painful thud, the audio half of
 the [damage vignette](visual-effects.md) (the inverse of the shield-block beat):
@@ -955,7 +990,7 @@ unusable on a revenue-generating site.
   — existing overlay driven by the same stream
 - [`apps/arena-client/src/audio/sfxManifest.ts`](../apps/arena-client/src/audio/sfxManifest.ts)
   — the **shipped** Surface-1 notable-event → clip map (WP-412); an exhaustive
-  `Record<SfxEventKey, string>` over all ten `NotableGameEventType` variants
+  `Record<SfxEventKey, string>` over all twelve `NotableGameEventType` variants
 - [`apps/arena-client/src/composables/useSoundEffects.ts`](../apps/arena-client/src/composables/useSoundEffects.ts)
   — the **shipped** Surface-1 consumer; a sibling of the overlay stream that keeps
   its own append-only cursor and fires one clip per newly-appended notable event
