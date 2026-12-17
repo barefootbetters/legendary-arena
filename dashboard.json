@@ -4,7 +4,14 @@
     "id": "legendary-arena",
     "name": "Legendary Arena",
     "repository": "https://github.com/BarefootBetters/legendary-arena",
-    "links": [{ "label": "Eng Wiki", "url": "https://ewiki.legendary-arena.com", "abbreviation": "Wi" }]
+    "links": [
+      { "label": "Eng Wiki", "url": "https://ewiki.legendary-arena.com", "abbreviation": "Wi" },
+      {
+        "label": "Classics licensing",
+        "url": "https://ewiki.barefootbettersclassics.com/licensing/pipeline/",
+        "abbreviation": "CL"
+      }
+    ]
   },
   "workstreams": [
     { "id": "command-center", "label": "Operator Command Center" },
