@@ -287,6 +287,28 @@
         ]
       },
       {
+        "heading": "How We Know It's Working",
+        "tagline": "What we measure, never a target — the figures live on this dashboard.",
+        "items": [
+          {
+            "lead": "High-quality play",
+            "text": "— completed-match rate; returning players with verified runs across distinct scenarios."
+          },
+          {
+            "lead": "Content keeping pace",
+            "text": "— lag from a physical set's release to its cards being playable."
+          },
+          {
+            "lead": "Competitive ecosystem",
+            "text": "— replay-verified submissions, verification failures and disputes, organized-play events."
+          },
+          {
+            "lead": "Revenue",
+            "text": "— contribution margin after royalties; operating runway."
+          }
+        ]
+      },
+      {
         "heading": "Quality Standards",
         "tagline": "How we do the above well — guardrails, not goals.",
         "ordered": true,
@@ -301,7 +323,7 @@
           },
           {
             "lead": "Player Trust & Fairness.",
-            "text": "No hidden modifiers; verifiably fair randomness; no decisions made on behalf of players."
+            "text": "No hidden modifiers; verifiably fair randomness; no decisions made on behalf of players. No AI assistance during a match — post-match AI coaching is open commercial space."
           },
           {
             "lead": "Faithful Multiplayer.",
