@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/main'
+    if: false # WP-011 (bb-studio-dashboard): dashboard.legendary-arena.com deploys from there now; revert this line to take it back.
     runs-on: ubuntu-latest
     steps:
       # why: fetch-depth 0 gives the governance-snapshot generator full git

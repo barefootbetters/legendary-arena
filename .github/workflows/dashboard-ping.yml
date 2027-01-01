@@ -1,0 +1,48 @@
+name: dashboard-ping
+
+# Asks the studio dashboard (barefootbetters/bb-studio-dashboard) to rebuild
+# from this repo's main, so dashboard.legendary-arena.com shows a merge in
+# minutes instead of on its nightly rebuild. It sends a repository_dispatch of
+# type legendary-arena-updated, which that repo's deploy-legendary-arena.yml
+# listens for (its WP-011, phase 3).
+#
+# why: every push, no paths filter. The dashboard bakes in repo-wide data
+# (git activity, the work index, STATUS, DECISIONS, the coverage ledgers, the
+# effect index), so any commit can change what it shows, as it could when
+# dashboard-deploy.yml built here on every push.
+#
+# Inert without the DASHBOARD_PING_TOKEN secret (a fine-grained token with
+# Contents write on bb-studio-dashboard only): it logs a notice and stops, and
+# the dashboard picks the commit up on its nightly rebuild. Nothing here needs
+# the dashboard to build or test.
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping the studio dashboard
+        shell: pwsh
+        env:
+          TOKEN: ${{ secrets.DASHBOARD_PING_TOKEN }}
+          SHA: ${{ github.sha }}
+        run: |
+          if (-not $env:TOKEN) {
+            "::notice::DASHBOARD_PING_TOKEN isn't set, so the dashboard picks this up on its nightly rebuild."
+            exit 0
+          }
+          $body = @{ event_type = 'legendary-arena-updated'; client_payload = @{ sha = $env:SHA } } | ConvertTo-Json
+          $headers = @{
+            Authorization          = "Bearer $env:TOKEN"
+            Accept                 = 'application/vnd.github+json'
+            'X-GitHub-Api-Version' = '2022-11-28'
+          }
+          Invoke-RestMethod -Method Post -Headers $headers -Body $body `
+            -Uri 'https://api.github.com/repos/barefootbetters/bb-studio-dashboard/dispatches'
+          "Pinged bb-studio-dashboard to rebuild from $env:SHA."
